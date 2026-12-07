@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796648973,NATIVE_L=3;
+var BUNDLED_V=1796649562,NATIVE_L=3;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -343,7 +343,7 @@ function header(){
     '<div class="logo">HiFİT<small>GÜCÜNÜ HİSSET</small></div>'+
     '<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>';
  }else{
-  var ti={measure:'Ölçüm - Beslenme',program:'Program Kartlarım',packages:'Paketler',ask:'Bize Sor',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Listem',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
+  var ti={measure:'Ölçüm - Beslenme',program:'Program Kartlarım',packages:'Paketler',ask:'Bize Sor',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',settings:'Ayarlar',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Listem',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
   h='<button class="ib" data-a="back" aria-label="Geri">'+ic('back')+'</button><h1>'+ti+'</h1>'+
     (s==='menu'?'<span class="ib"></span>':'<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>');
  }
@@ -478,7 +478,7 @@ function vClub(){
  return '<div class="pk" style="cursor:default"><div class="img">'+esc(c.ad||'HiFİT Kulüp')+'</div></div>'+(rows.length?rows.map(function(r){return '<div class="note"><i></i><div>'+(r[0]==='Telefon'?'<a href="tel:'+esc(String(r[1]).replace(/\s/g,''))+'" style="color:var(--accent)">'+esc(r[1])+'</a>':esc(r[1]))+'<small>'+r[0]+'</small></div></div>'}).join(''):emptyV('home','Kulüp bilgileri yok','Yönetim bilgileri ekleyince burada görünür.'));
 }
 function vMenu(){
- var menu=[['Ana Sayfa','home','home'],['Ölçüm - Beslenme','body','measure'],['Su ve Kalori','drop','track'],['Antrenman Günlüğü','dumb','workout'],['Beslenme Listem','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Paketler','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile']];
+ var menu=[['Ana Sayfa','home','home'],['Ölçüm - Beslenme','body','measure'],['Su ve Kalori','drop','track'],['Antrenman Günlüğü','dumb','workout'],['Beslenme Listem','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Paketler','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Ayarlar','bell','settings']];
  var h='<div class="menu">'+menu.map(function(m){return '<button class="row" data-go="'+m[2]+'">'+ic(m[1])+'<span>'+m[0]+'</span>'+ic('chev','ch')+'</button>'}).join('');
  h+='<button class="row" data-go="club">'+ic('home')+'<span>Kulüp Bilgileri</span>'+ic('chev','ch')+'</button>';
  h+='<button class="row" data-a="toast" data-m="Hesabını silmek için Bize Sor bölümünden yaz">'+ic('trash')+'<span>Hesabımı Sil</span>'+ic('chev','ch')+'</button>';
@@ -569,7 +569,6 @@ function vFood(){
  }else{
   h+='<input id="fs" class="fsr" placeholder="Yemek ara (pilav, elma, tavuk…)" value="'+esc(state.fq||'')+'" aria-label="Yemek ara" autocomplete="off"><p class="hint">Değerler yaklaşık ortalamalardır. Pişirme ve porsiyona göre değişir.</p><div id="fl">'+foodList()+'</div>';
  }
- h+=macroCard();
  var td=D.fl.filter(function(x){return x.gun===t}),mc=macros(t);
  if(td.length)h+='<div class="sec"><h3>Bugün yediklerin</h3></div><div class="card">'+td.map(function(x){return '<div class="hrow"><span>'+esc(x.ad)+' <small style="color:var(--muted)">'+fm(+x.gram)+' g</small></span><span>'+x.kcal+' kcal</span><button class="lnk2" data-a="fdel" data-id="'+x.id+'" aria-label="Sil">Sil</button></div>'}).join('')+'<div class="hrow"><b>Toplam</b><b>'+td.reduce(function(s2,x){return s2+x.kcal},0)+' kcal</b></div><p class="hint" style="margin:6px 0 0">Protein '+fm(mc.p.toFixed(0))+' g · Karbonhidrat '+fm(mc.k.toFixed(0))+' g · Yağ '+fm(mc.y.toFixed(0))+' g</p></div>';
  return h;
@@ -599,19 +598,25 @@ function trkCard(){
  var g=goals(),l=logOf(todayS());
  return '<button class="trkc" data-go="track">'+ic('drop')+'<div><b>Su ve Kalori</b><div class="ln"><span>Su</span><div class="bar"><i style="width:'+pct(l.su_ml,g.su)+'%"></i></div><small>'+l.su_ml+'/'+g.su+' ml</small></div><div class="ln"><span>Kalori</span><div class="bar"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div><small>'+l.kalori+'/'+g.kal+'</small></div></div></button>';
 }
+function vSettings(){
+ var r=remGet(),h='';
+ h+='<div class="card"><b style="font-weight:600">Hatırlatmalar</b>'+
+  [['su','Su hatırlatması','Her 2 saatte bir, 10:00 ile 20:00 arası'],['kal','Kalori hatırlatması','13:30 ve 20:30'],['ders','Ders hatırlatması','Dersten 1 saat önce'],['paket','Paket bitiş uyarısı','Bitmeden 7 gün ve 1 gün önce']].map(function(x){return '<button class="tgl'+(r[x[0]]?' on':'')+'" data-a="rem" data-k="'+x[0]+'" role="switch" aria-checked="'+(!!r[x[0]])+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><i></i></button>'}).join('')+
+  '<p class="hint" style="margin:8px 0 0">Su içtiğini girince sıradaki hatırlatma ertelenir. Hedefe ulaşınca o günün hatırlatması kapanır.</p></div>';
+ return h;
+}
 function vTrack(){
- var g=goals(),l=logOf(todayS()),r=remGet(),h='';
+ var g=goals(),l=logOf(todayS()),h='';
  h+='<div class="card"><div class="trk"><b>Su</b><span>'+l.su_ml+' / '+g.su+' ml</span></div><div class="bar big"><i style="width:'+pct(l.su_ml,g.su)+'%"></i></div><div class="quick">'+[200,330,500].map(function(n){return '<button data-a="water" data-n="'+n+'">+'+n+'</button>'}).join('')+'<button data-a="water" data-n="-200">−200</button></div></div>';
  var ya=burned(todayS()),net=l.kalori-ya,kalan=g.kal+ya-l.kalori,mc=macros(todayS());
  h+='<div class="card"><div class="trk"><b>Kalori</b><span>'+l.kalori+' / '+g.kal+' kcal</span></div><div class="bar big"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div>'+
   '<div class="chips" style="justify-content:flex-start;margin-bottom:12px"><span>Yakılan '+ya+'</span><span>Net '+net+'</span><span>'+(kalan>=0?'Kalan '+kalan:'Fazla '+(-kalan))+'</span></div>'+
-  (function(){var m2=mtargets(todayS());return '<p class="hint" style="margin:0 0 12px">Bugünkü bütçe '+m2.b+' kcal · P '+fm(mc.p.toFixed(0))+'/'+m2.p+' · K '+fm(mc.k.toFixed(0))+'/'+m2.k+' · Y '+fm(mc.y.toFixed(0))+'/'+m2.y+' g</p>'})()+
+  
   '<div class="quick" style="margin-bottom:10px"><button data-go="food">Yemek ekle</button><button data-go="sport">Spor ekle</button></div>'+
   '<div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
+ h+=macroCard();
  h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.</p></div>';
- h+='<div class="card"><b style="font-weight:600">Hatırlatmalar</b>'+
-  [['su','Su hatırlatması','Her 2 saatte bir, 10:00 ile 20:00 arası'],['kal','Kalori hatırlatması','13:30 ve 20:30'],['ders','Ders hatırlatması','Dersten 1 saat önce'],['paket','Paket bitiş uyarısı','Bitmeden 7 gün ve 1 gün önce']].map(function(x){return '<button class="tgl'+(r[x[0]]?' on':'')+'" data-a="rem" data-k="'+x[0]+'" role="switch" aria-checked="'+(!!r[x[0]])+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><i></i></button>'}).join('')+
-  '<p class="hint" style="margin:8px 0 0">Su içtiğini girince sıradaki hatırlatma ertelenir. Hedefe ulaşınca o günün hatırlatması kapanır.</p></div>';
+
  var days=D.logs.slice().sort(function(a,b){return a.gun<b.gun?1:-1}).slice(0,7);
  if(days.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+days.map(function(x){return '<div class="hrow"><span>'+pd(x.gun).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'numeric'})+'</span><span>'+x.su_ml+' ml</span><span>'+x.kalori+' kcal</span></div>'}).join('')+'</div>';
  return h;
@@ -794,7 +799,7 @@ function vMeals(){
  var h='<div class="card"><div class="trk"><b>Günlük plan</b><span>'+tot+' kcal</span></div><p class="hint" style="margin:6px 0 0">Yediğin öğünde "Yedim"e bas, kalorin günlük takibe eklensin.</p></div>';
  return h+D.meals.map(function(m,i){var d=eat.indexOf(i)>=0;return '<div class="card"><div class="trk"><b>'+esc(m.ad||'Öğün')+'</b><span>'+(m.saat?esc(m.saat):'')+'</span></div><p style="margin:8px 0;line-height:1.45;color:var(--text)">'+esc(m.icerik||'')+'</p><div class="trk"><small style="color:var(--muted)">'+(+m.kal||0)+' kcal</small><button class="lnk2" '+(d?'disabled':'data-a="eat" data-i="'+i+'"')+'>'+(d?'Eklendi':'Yedim')+'</button></div></div>'}).join('');
 }
-var views={food:vFood,sport:vSport,workout:vWorkout,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
+var views={food:vFood,sport:vSport,workout:vWorkout,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,settings:vSettings,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
 function render(){
  if(state.view!=='app'){
   top.style.display='none';tabs.style.display='none';

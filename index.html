@@ -2897,7 +2897,7 @@ async function loadAll(){
  gymCode='';try{var gc=await sb.rpc('today_gym_code');gymCode=gc&&gc.data||''}catch(e){}
  photos=a[8];purl={};
  if(photos.length){try{var su=await sb.storage.from('progress').createSignedUrls(photos.slice(-300).map(function(x){return x.path}),3600);(su.data||[]).forEach(function(x){if(x.signedUrl)purl[x.path]=x.signedUrl})}catch(e){}}
-banners=[];try{banners=(await q('banners','id')).map(function(b){return {id:b.id,foto:b.foto,t:b.baslik||'',on:b.aktif}})}catch(e){}
+banners=[];try{banners=(await q('banners','id')).map(function(b){return {id:b.id,foto:b.foto,t:b.baslik||'',on:b.aktif,v:b.tur==='video'}})}catch(e){}
 products=[];try{products=(await q('products','id')).map(function(p){return {id:p.id,kat:p.kat,ad:p.ad,a:p.aciklama||'',f:p.fiyat,foto:p.foto||'',stok:p.stokta,on:p.aktif}})}catch(e){}
  ann=a[7].map(function(x){return {t:x.baslik,b:x.metin,h:x.hedef,n:(x.alicilar||[]).length,z:ago(x.created_at)}});
 }
@@ -3091,10 +3091,10 @@ function sSalonlar(){
  return h;
 }
 function sGorseller(){
- var h='<p style="color:var(--muted);margin:0 0 14px;max-width:620px">Üyelerin uygulamada ana ekranda gördüğü kayan görseller. Salonunun tanıtımı, kampanya, yeni ekipman, etkinlik gibi fotoğraflar ekle. Yatay (geniş) fotoğraflar en iyi görünür. En fazla 10 görsel.</p>'+
- '<div class="card" style="max-width:620px;margin-bottom:14px"><h3>Yeni görsel ekle</h3><label class="lab" for="gn">Fotoğraf seç</label><input type="file" id="gn" accept="image/*" data-c="bnew"'+(banners.length>=10?' disabled':'')+'></div>';
+ var h='<p style="color:var(--muted);margin:0 0 14px;max-width:620px">Üyelerin uygulamada ana ekranda gördüğü kayan görseller. Salonunun tanıtımı, kampanya, yeni ekipman, etkinlik gibi fotoğraflar ekle. Yatay (geniş) fotoğraflar ve kısa videolar (en fazla 20 MB, yaklaşık 15-20 saniye, sessiz oynar) en iyi görünür. En fazla 10 görsel.</p>'+
+ '<div class="card" style="max-width:620px;margin-bottom:14px"><h3>Yeni görsel ekle</h3><label class="lab" for="gn">Fotoğraf ya da kısa video seç</label><input type="file" id="gn" accept="image/*,video/mp4,video/webm,video/quicktime" data-c="bnew"'+(banners.length>=10?' disabled':'')+'></div>';
  if(!banners.length)return h+'<div class="empty">Henüz görsel yok. Yukarıdan fotoğraf ekle, üyelerin ana ekranında görünsün.</div>';
- return h+'<div class="grid3">'+banners.map(function(b){return '<div class="card"><div class="pimg" style="aspect-ratio:16/9"><img src="'+esc(b.foto)+'" alt="'+esc(b.t||'Görsel')+'"></div>'+
+ return h+'<div class="grid3">'+banners.map(function(b){return '<div class="card"><div class="pimg" style="aspect-ratio:16/9">'+(b.v?'<video src="'+esc(b.foto)+'#t=0.1" muted controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>':'<img src="'+esc(b.foto)+'" alt="'+esc(b.t||'Görsel')+'">')+'</div>'+
   '<label class="lab">Başlık (isteğe bağlı)</label><input class="in" style="width:100%;margin-bottom:8px" data-c="bt" data-id="'+b.id+'" value="'+esc(b.t)+'" maxlength="60">'+
   '<div class="row"><div>Yayında</div><button class="sw'+(b.on?' on':'')+'" data-a="bon" data-id="'+b.id+'" aria-label="Yayında"></button></div>'+
   '<div class="tools" style="margin:10px 0 0"><button class="d sm" data-a="bdel" data-id="'+b.id+'">Sil</button></div></div>'}).join('')+'</div>';
@@ -3254,7 +3254,7 @@ document.addEventListener('click',function(e){
  else if(a==='prstok'){var pr1=products.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('products',{stokta:!pr1.stok},'id',id)})}
  else if(a==='prtog'){var pr2=products.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('products',{aktif:!pr2.on},'id',id)})}
  else if(a==='bon'){var b1=banners.filter(function(x){return String(x.id)===id})[0];act(function(){return upd('banners',{aktif:!b1.on},'id',id)})}
- else if(a==='bdel'){if(window.confirm('Bu görsel silinsin mi?')){var b2=banners.filter(function(x){return String(x.id)===id})[0];act(async function(){await del('banners','id',id);try{var m=b2&&/\/shop\/(.+?)(\?|$)/.exec(b2.foto);if(m)await sb.storage.from('shop').remove([m[1]])}catch(e){}},'Görsel silindi')}}
+ else if(a==='bdel'){if(window.confirm('Bu görsel silinsin mi?')){var b2=banners.filter(function(x){return String(x.id)===id})[0];act(async function(){await del('banners','id',id);try{var m=b2&&/\/public\/([^\/]+)\/(.+?)(\?|$)/.exec(b2.foto);if(m)await sb.storage.from(m[1]).remove([m[2]])}catch(e){}},'Görsel silindi')}}
  else if(a==='prdel'){if(window.confirm('Bu ürün silinsin mi?'))act(function(){return del('products','id',id)},'Ürün silindi')}
  else if(a==='ptog'){var pk=packages.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('packages',{aktif:!pk.on},'id',id)})}
  else if(a==='paid'){act(function(){return upd('payments',{durum:'Ödendi'},'id',id)},'Ödeme alındı olarak işaretlendi')}
@@ -3262,7 +3262,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
  var el=e.target.closest('[data-c]');if(!el)return;var c=el.dataset.c,i=+el.dataset.i,id=el.dataset.id;
- if(c==='bnew'){var fl1=el.files&&el.files[0];if(fl1)act(async function(){var bl=await shrinkImg(fl1,1280),path='b'+Date.now()+Math.floor(Math.random()*1000)+'.jpg',u=await sb.storage.from('shop').upload(path,bl,{upsert:true,contentType:'image/jpeg'});if(u.error)throw u.error;var url=sb.storage.from('shop').getPublicUrl(path).data.publicUrl;await ins('banners',{foto:url,baslik:'',aktif:true})},'Görsel eklendi');return}
+ if(c==='bnew'){var fl1=el.files&&el.files[0];if(fl1){var isv=/^video\//.test(fl1.type);if(isv&&fl1.size>20*1024*1024){toast('Video 20 MB\'dan küçük olmalı. Daha kısa çekmeyi dene');el.value='';return}if(!isv&&!/^image\//.test(fl1.type)){toast('Yalnızca fotoğraf ya da video');el.value='';return}act(async function(){var bl=isv?fl1:await shrinkImg(fl1,1280),ext=isv?(/webm/.test(fl1.type)?'webm':/quicktime/.test(fl1.type)?'mov':'mp4'):'jpg',path=(S.me.gym_id||0)+'/b'+Date.now()+Math.floor(Math.random()*1000)+'.'+ext,u=await sb.storage.from('banners').upload(path,bl,{upsert:true,contentType:isv?fl1.type:'image/jpeg'});if(u.error)throw u.error;var url=sb.storage.from('banners').getPublicUrl(path).data.publicUrl;await ins('banners',{foto:url,baslik:'',aktif:true,tur:isv?'video':'foto'})},isv?'Video eklendi':'Görsel eklendi')}return}
  if(c==='bt'){act(function(){return upd('banners',{baslik:el.value.trim()},'id',id)},'Kaydedildi');return}
  if(c==='glogo'){var fl0=el.files&&el.files[0];if(fl0)logoPick(fl0);return}
  else if(c==='pf'){S.pf=el.value;render()}

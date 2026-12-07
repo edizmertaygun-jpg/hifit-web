@@ -33,6 +33,9 @@ svg{display:block}.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-line
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px}.cmp>div{display:flex;flex-direction:column;gap:6px;align-items:center}
 .zoom{position:fixed;inset:0;background:#000e;z-index:40;display:grid;place-items:center;padding:20px;width:100%;cursor:zoom-out}
 .zoom div{width:100%;height:100%;background-size:contain;background-repeat:no-repeat;background-position:center}
+.mealrow{display:grid;grid-template-columns:1.2fr .6fr .6fr auto;gap:8px;margin-bottom:12px;align-items:start}.mealrow textarea{grid-column:1/4;resize:vertical}.mealrow .d{align-self:center}
+textarea.in{font:inherit;color:var(--text)}
+@media(max-width:700px){.mealrow{grid-template-columns:1fr 1fr}.mealrow textarea{grid-column:1/3}}
 .err{color:#ff8a7a;font-size:14px;margin-bottom:12px;min-height:18px}
 .link{color:var(--accent);background:none;padding:6px 0;margin-top:10px;display:block;width:100%;text-align:center}
 .mini-b{display:flex;gap:8px}
@@ -169,6 +172,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 var SB_URL='https://ocuvamgwuplrfbaykaif.supabase.co',SB_KEY='sb_publishable_rT7hknEXQRiTuXiVER0zKA_K9mPWXlG';
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var I={
+ ant:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+ yok:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
+ bes:'<path d="M5 3v8a3 3 0 006 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/>',
+ kulup:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
  drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  ozet:'<path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-4H4z"/>',
@@ -198,13 +205,13 @@ function ago(t){var m=Math.round((Date.now()-new Date(t).getTime())/60000);if(m<
 
 /* ---------- veri ---------- */
 var S={fm:'',zoom:'',email:'',ad:'',view:'boot',mode:'in',err:'',user:null,me:null,sec:'ozet',sel:null,modal:null,q:'',pf:'',pm:'',pd:0,om:'',th:'',payf:'',dirty:false,busy:false};
-var logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
+var wlogs=[],cks=[],mealsP={},club={},gymCode='',logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
 var lib=['Isınma','Dumbbell bench press','Incline press','Chest fly makinesi','Omuz press','Lateral raise','Lat pulldown','Barbell row','Seated cable row','Face pull','Squat','Leg press','Romanian deadlift','Leg curl','Biceps curl','Triceps pushdown','Plank'];
 var tpl=[{n:'Gün 1 Göğüs/Omuz',ex:[['Isınma',1,15,30],['Dumbbell bench press',4,12,30],['Chest fly makinesi',4,12,30],['Omuz press',4,10,45]]},{n:'Gün 2 Sırt',ex:[['Lat pulldown',4,12,30],['Barbell row',4,10,45],['Face pull',3,15,30]]},{n:'Gün 3 Bacak',ex:[['Squat',4,10,60],['Leg press',4,12,45],['Leg curl',3,15,30]]}];
 
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
 async function loadAll(){
- var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []})]);
+ var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('club_info').catch(function(){return []})]);
  var pr=a[0];
  var name={};pr.forEach(function(p){name[p.id]=p.ad||p.email});
  staff=pr.filter(function(p){return p.rol!=='member'}).map(function(p){return {id:p.id,ad:p.ad||p.email,uz:p.uzmanlik||'',rol:p.rol,email:p.email,img:p.avatar_url||''}});
@@ -216,7 +223,9 @@ async function loadAll(){
  pays=a[5].map(function(p){return {id:String(p.id),mid:p.member_id,uye:name[p.member_id]||'—',paket:p.paket,t:sdate(p.tarih),tarih:p.tarih,f:p.tutar,d:p.durum}});
  var g={};a[6].forEach(function(m){var t=g[m.member_id]=g[m.member_id]||{mid:m.member_id,un:false,m:[],last:''};t.m.push([m.gonderen==='member'?'u':'a',m.metin]);if(m.gonderen==='member'&&!m.okundu)t.un=true;t.last=m.created_at});
  threads=Object.keys(g).map(function(k){return g[k]}).sort(function(x,y){return x.last<y.last?1:-1});
- logs=a[9];photos=a[8];purl={};
+ logs=a[9];wlogs=a[10];cks=a[12];mealsP={};a[11].forEach(function(r){mealsP[r.member_id]=r.plan||[]});club=a[13][0]||{};
+ gymCode='';try{var gc=await sb.rpc('today_gym_code');gymCode=gc&&gc.data||''}catch(e){}
+ photos=a[8];purl={};
  if(photos.length){try{var su=await sb.storage.from('progress').createSignedUrls(photos.slice(-300).map(function(x){return x.path}),3600);(su.data||[]).forEach(function(x){if(x.signedUrl)purl[x.path]=x.signedUrl})}catch(e){}}
  ann=a[7].map(function(x){return {t:x.baslik,b:x.metin,h:x.hedef,n:(x.alicilar||[]).length,z:ago(x.created_at)}});
 }
@@ -237,8 +246,8 @@ function ms(id){return meas[id]||[]}
 function sel(list,cur,attr){return '<select class="in" '+attr+'>'+list.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(cur)?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'}
 var toastT;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
 
-var NAV=[['ozet','Özet','ozet',0],['uyeler','Üyeler','uye',0],['program','Program kartları','prog',0],['olcum','Ölçümler','olc',0],['fotolar','Gelişim fotoğrafları','cam',0],['takip','Su ve kalori','drop',0],['dersler','Ders takvimi','ders',0],['mesaj','Mesajlar','mesaj',0],['duyuru','Duyurular','duyuru',0],['paketler','Paketler','paket',1],['odemeler','Ödemeler','ode',1],['ekip','Ekip','ekip',1]];
-var TITLE={ozet:'Özet',uyeler:'Üyeler',program:'Program kartları',olcum:'Ölçümler',fotolar:'Gelişim fotoğrafları',takip:'Su ve kalori',dersler:'Ders takvimi',mesaj:'Mesajlar',duyuru:'Duyurular',paketler:'Paketler',odemeler:'Ödemeler',ekip:'Ekip'};
+var NAV=[['ozet','Özet','ozet',0],['uyeler','Üyeler','uye',0],['program','Program kartları','prog',0],['olcum','Ölçümler','olc',0],['fotolar','Gelişim fotoğrafları','cam',0],['takip','Su ve kalori','drop',0],['antrenman','Antrenman günlükleri','ant',0],['beslenme','Beslenme listeleri','bes',0],['yoklama','Yoklama','yok',0],['dersler','Ders takvimi','ders',0],['mesaj','Mesajlar','mesaj',0],['duyuru','Duyurular','duyuru',0],['paketler','Paketler','paket',1],['odemeler','Ödemeler','ode',1],['ekip','Ekip','ekip',1],['kulup','Kulüp bilgileri','kulup',1]];
+var TITLE={ozet:'Özet',uyeler:'Üyeler',program:'Program kartları',olcum:'Ölçümler',fotolar:'Gelişim fotoğrafları',takip:'Su ve kalori',antrenman:'Antrenman günlükleri',beslenme:'Beslenme listeleri',yoklama:'Yoklama',kulup:'Kulüp bilgileri',dersler:'Ders takvimi',mesaj:'Mesajlar',duyuru:'Duyurular',paketler:'Paketler',odemeler:'Ödemeler',ekip:'Ekip'};
 function unread(){return threads.filter(function(t){return t.un&&vis().some(function(m){return m.id===t.mid})}).length}
 
 /* ---------- bölümler ---------- */
@@ -317,6 +326,41 @@ function sTakip(){
  h+='<div class="tw"><table><thead><tr><th>Gün</th><th>Su</th><th>Kalori</th></tr></thead><tbody>'+mine.map(function(r){return '<tr><td>'+esc(r.gun)+'</td><td>'+r.su_ml+' ml <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.su_ml*100/su))+'</small></td><td>'+r.kalori+' kcal <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.kalori*100/kal))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
  return h;
 }
+function sAntrenman(){
+ var v=vis();if(!v.length)return '<div class="empty">Henüz üye yok.</div>';
+ var m=mem(S.fm)||v[0],mine=wlogs.filter(function(r){return r.member_id===m.id});
+ var h='<div class="tools">'+mpick('fm')+'<span style="color:var(--muted)">'+mine.length+' set kayıtlı</span></div>';
+ if(!mine.length)return h+'<div class="empty">Bu üye henüz antrenman kaydı girmedi. Üye uygulamadaki Antrenman Günlüğü bölümünden ekler.</div>';
+ var best={};mine.forEach(function(r){var b=best[r.egzersiz];if(!b||+r.kg>+b.kg)best[r.egzersiz]=r});
+ h+='<div class="card" style="margin-bottom:14px"><h3>En iyi ağırlıklar</h3><div class="tw"><table><thead><tr><th>Egzersiz</th><th>En iyi</th><th>Tarih</th></tr></thead><tbody>'+Object.keys(best).map(function(n){var r=best[n];return '<tr><td>'+esc(n)+'</td><td>'+fm(+r.kg)+' kg × '+r.tekrar+'</td><td>'+sdate(r.gun)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+ var days={};mine.forEach(function(r){(days[r.gun]=days[r.gun]||[]).push(r)});
+ h+=Object.keys(days).sort().reverse().slice(0,10).map(function(k){var g={};days[k].forEach(function(r){(g[r.egzersiz]=g[r.egzersiz]||[]).push(fm(+r.kg)+'×'+r.tekrar)});return '<div class="card" style="margin-bottom:12px"><h3>'+fdate(k)+'</h3>'+Object.keys(g).map(function(n){return '<div class="row"><div>'+esc(n)+'<small>'+g[n].join(' · ')+'</small></div></div>'}).join('')+'</div>'}).join('');
+ return h;
+}
+function sYoklama(){
+ var v=vis(),t=todayS(),vi={};v.forEach(function(m){vi[m.id]=m});
+ var h='<div class="card" style="margin-bottom:14px;text-align:center"><h3>Bugünün giriş kodu</h3><div style="font-size:64px;font-weight:800;letter-spacing:.2em;color:var(--accent);margin:8px 0">'+(gymCode?esc(gymCode):'—')+'</div><span style="color:var(--muted)">'+(gymCode?'Kodu girişte ekranda ya da panoda göster. Üyeler uygulamada Salon Girişi bölümüne yazar. Kod her gün değişir.':'Kod alınamadı. features.sql dosyasını çalıştırdığından emin ol.')+'</span></div>';
+ var td=cks.filter(function(c){return c.gun===t&&vi[c.member_id]});
+ h+='<div class="card" style="margin-bottom:14px"><h3>Bugün gelenler ('+td.length+')</h3>'+(td.length?td.map(function(c){return '<div class="row"><div>'+esc(vi[c.member_id].ad)+'<small>'+new Date(c.saat).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</small></div></div>'}).join(''):'<p style="color:var(--muted)">Henüz giriş yok.</p>')+'</div>';
+ var since=new Date();since.setDate(since.getDate()-7);var sd=since.getFullYear()+'-'+String(since.getMonth()+1).padStart(2,'0')+'-'+String(since.getDate()).padStart(2,'0');
+ var cnt={};cks.forEach(function(c){if(c.gun>=sd&&vi[c.member_id])cnt[c.member_id]=(cnt[c.member_id]||0)+1});
+ h+='<div class="tw"><table><thead><tr><th>Üye</th><th>Son 7 gün</th><th>Toplam</th></tr></thead><tbody>'+v.map(function(m){return {m:m,n:cnt[m.id]||0,tot:cks.filter(function(c){return c.member_id===m.id}).length}}).sort(function(a,b){return b.n-a.n}).map(function(r){return '<tr><td>'+esc(r.m.ad)+'</td><td>'+r.n+' gün</td><td>'+r.tot+'</td></tr>'}).join('')+'</tbody></table></div>';
+ return h;
+}
+function meal(id){if(!mealsP[id])mealsP[id]=[];return mealsP[id]}
+function sBeslenme(){
+ var v=vis();if(!v.length)return '<div class="empty">Henüz üye yok.</div>';
+ var m=mem(S.bm)||v[0],p=meal(m.id),tot=p.reduce(function(s2,x){return s2+(+x.kal||0)},0);
+ var h='<div class="tools">'+mpick('bm')+'<span style="color:var(--muted)">Toplam '+tot+' kcal'+(m.hedefKal?'':'')+'</span>'+(S.dirty?'<span class="pill w">Kaydedilmemiş değişiklik</span>':'')+'</div>';
+ h+='<div class="card">'+(p.length?p.map(function(x,i){return '<div class="mealrow"><input class="in" data-c="meal" data-k="ad" data-i="'+i+'" value="'+esc(x.ad)+'" placeholder="Öğün (Kahvaltı)" aria-label="Öğün adı"><input class="in" data-c="meal" data-k="saat" data-i="'+i+'" value="'+esc(x.saat)+'" placeholder="08:00" aria-label="Saat"><input class="in" type="number" min="0" data-c="meal" data-k="kal" data-i="'+i+'" value="'+(+x.kal||0)+'" aria-label="Kalori"><textarea class="in" data-c="meal" data-k="icerik" data-i="'+i+'" rows="2" placeholder="İçerik: 3 yumurta, yulaf, süt" aria-label="İçerik">'+esc(x.icerik)+'</textarea><button class="d sm" data-a="rmmeal" data-i="'+i+'">Sil</button></div>'}).join(''):'<p style="color:var(--muted)">Bu üye için öğün yok. Öğün ekle.</p>')+'<div class="tools" style="margin:14px 0 0"><button class="g" data-a="addmeal">+ Öğün ekle</button></div></div>';
+ h+='<div class="tools" style="margin-top:14px"><button class="b" data-a="savemeal">Kaydet ve üyeye gönder</button></div>';
+ return h;
+}
+function sKulup(){
+ return '<form class="card" data-f="club" style="max-width:560px"><h3>Kulüp bilgileri</h3><p style="color:var(--muted);margin:0 0 12px">Üyelerin uygulamada Kulüp Bilgileri bölümünde gördüğü bilgiler.</p>'+
+  [['ad','Kulüp adı',club.ad],['adres','Adres',club.adres],['tel','Telefon',club.tel],['saatler','Çalışma saatleri',club.saatler]].map(function(f){return '<label class="lab" for="k_'+f[0]+'">'+f[1]+'</label><input class="in" style="width:100%;margin-bottom:12px" id="k_'+f[0]+'" name="'+f[0]+'" value="'+esc(f[2]||'')+'">'}).join('')+
+  '<label class="lab" for="k_aciklama">Hakkında</label><textarea class="in" style="width:100%;margin-bottom:12px" rows="3" id="k_aciklama" name="aciklama">'+esc(club.aciklama||'')+'</textarea><button class="b" type="submit">Kaydet</button></form>';
+}
 function sDersler(){
  var ls=lessons.filter(function(l){return isAdmin()||l.antId===S.me.id}),v=vis();
  var h='<form class="card" data-f="addlesson" style="margin-bottom:14px"><h3>Yeni ders saati aç</h3><div class="f"><div><label class="lab" for="lg">Tarih</label><input class="in" id="lg" name="tarih" type="date" value="'+todayS()+'" required></div><div><label class="lab" for="ls">Saat</label><input class="in" id="ls" name="saat" type="time" value="18:00" required></div><div><label class="lab" for="la">Antrenör</label>'+(isAdmin()?'<select class="in" id="la" name="ant">'+staff.map(function(t){return '<option value="'+t.id+'"'+(t.id===S.me.id?' selected':'')+'>'+esc(t.ad)+'</option>'}).join('')+'</select>':'<select class="in" id="la" name="ant"><option value="'+S.me.id+'">'+esc(S.me.ad)+'</option></select>')+'</div><div><label class="lab" for="lt">Tür</label><select class="in" id="lt" name="tur"><option>Birebir</option><option>Masaj</option><option>Beslenme görüşmesi</option></select></div><div><button class="b" style="width:100%">Ekle</button></div></div></form>';
@@ -353,7 +397,7 @@ function sEkip(){
  return '<form class="card" data-f="addtr" style="margin-bottom:14px"><h3>Üyeyi ekibe al</h3><div class="f"><div><label class="lab" for="en">Üye</label><select class="in" id="en" name="id">'+members.map(function(m){return '<option value="'+m.id+'">'+esc(m.ad)+'</option>'}).join('')+'</select></div><div><label class="lab" for="eu">Uzmanlık</label><input class="in" id="eu" name="uz" required></div><div><label class="lab" for="er">Yetki</label><select class="in" id="er" name="rol"><option value="trainer">Antrenör</option><option value="admin">Yönetici</option></select></div><div><button class="b" style="width:100%">Ekibe al</button></div></div></form>'+
  '<div class="tw"><table><thead><tr><th>Ad soyad</th><th>E-posta</th><th>Uzmanlık</th><th>Yetki</th><th>Üye sayısı</th><th></th></tr></thead><tbody>'+staff.map(function(t){return '<tr><td><b>'+esc(t.ad)+'</b></td><td>'+esc(t.email)+'</td><td>'+esc(t.uz||'—')+'</td><td><span class="pill'+(t.rol==='admin'?'':' n')+'">'+(t.rol==='admin'?'Yönetici':'Antrenör')+'</span></td><td>'+members.filter(function(m){return m.antId===t.id}).length+'</td><td>'+(t.id===S.me.id?'':'<button class="d sm" data-a="deltr" data-id="'+t.id+'">Ekipten çıkar</button>')+'</td></tr>'}).join('')+'</tbody></table></div><p style="color:var(--muted);font-size:13px;margin-top:10px">Ekibe almak için kişinin önce uygulamadan kayıt olması gerekir. Yönetici her şeyi görür. Antrenör yalnızca kendi üyelerini ve derslerini görür.</p>';
 }
-var SECS={takip:sTakip,fotolar:sFotolar,ozet:sOzet,uyeler:sUyeler,program:sProgram,olcum:sOlcum,dersler:sDersler,mesaj:sMesaj,duyuru:sDuyuru,paketler:sPaketler,odemeler:sOdemeler,ekip:sEkip};
+var SECS={antrenman:sAntrenman,beslenme:sBeslenme,yoklama:sYoklama,kulup:sKulup,takip:sTakip,fotolar:sFotolar,ozet:sOzet,uyeler:sUyeler,program:sProgram,olcum:sOlcum,dersler:sDersler,mesaj:sMesaj,duyuru:sDuyuru,paketler:sPaketler,odemeler:sOdemeler,ekip:sEkip};
 
 /* ---------- çerçeve ---------- */
 function drawer(){
@@ -430,6 +474,9 @@ document.addEventListener('click',function(e){
  else if(a==='addex'){prog(S.pm)[S.pd].ex.push([document.getElementById('newex').value,3,12,30]);S.dirty=true;render()}
  else if(a==='rm'){prog(S.pm)[S.pd].ex.splice(i,1);S.dirty=true;render()}
  else if(a==='up'||a==='dn'){var x=prog(S.pm)[S.pd].ex,j=a==='up'?i-1:i+1;if(j<0||j>=x.length)return;var t2=x[i];x[i]=x[j];x[j]=t2;S.dirty=true;render()}
+ else if(a==='addmeal'){meal(S.bm).push({ad:'',saat:'',icerik:'',kal:0});S.dirty=true;render()}
+ else if(a==='rmmeal'){meal(S.bm).splice(i,1);S.dirty=true;render()}
+ else if(a==='savemeal'){var bid=S.bm,pl=meal(bid).filter(function(x){return (x.ad||'').trim()||(x.icerik||'').trim()});act(async function(){var r=await sb.from('meal_plans').upsert({member_id:bid,plan:pl,updated_at:new Date().toISOString()},{onConflict:'member_id'}).select();if(r.error)throw r.error;S.dirty=false},mem(bid).ad+' için beslenme listesi kaydedildi')}
  else if(a==='saveprog'){var mid=S.pm;act(async function(){var r=await sb.from('programs').upsert({member_id:mid,days:prog(mid),updated_at:new Date().toISOString()},{onConflict:'member_id'}).select();if(r.error)throw r.error;S.dirty=false},mem(mid).ad+' için program kaydedildi')}
  else if(a==='dell'){act(function(){return del('lessons','id',id)},'Ders silindi')}
  else if(a==='th'){S.th=id;var t=threads.filter(function(x){return x.mid===id})[0];if(t&&t.un){act(async function(){var r=await sb.from('messages').update({okundu:true}).eq('member_id',id).eq('gonderen','member');if(r.error)throw r.error})}else render()}
@@ -443,6 +490,8 @@ document.addEventListener('change',function(e){
  else if(c==='pm'){S.pm=el.value;S.pd=0;S.dirty=false;render()}
  else if(c==='om'){S.om=el.value;render()}
  else if(c==='fm'){S.fm=el.value;render()}
+ else if(c==='bm'){S.bm=el.value;S.dirty=false;render()}
+ else if(c==='meal'){var ml=meal(S.bm)[i];if(ml){var kk=el.dataset.k;ml[kk]=kk==='kal'?Math.max(0,parseInt(el.value,10)||0):el.value;S.dirty=true}}
  else if(c==='payf'){S.payf=el.value;render()}
  else if(c==='dayname'){prog(S.pm)[S.pd].n=el.value.trim()||'Gün';S.dirty=true;render()}
  else if(c==='ex'){prog(S.pm)[S.pd].ex[i][+el.dataset.k]=Math.max(0,parseInt(el.value,10)||0);S.dirty=true}
@@ -466,6 +515,7 @@ document.addEventListener('submit',async function(e){
   }catch(x){S.err=(x.message==='Invalid login credentials'?'E-posta ya da şifre hatalı':x.message)||'Giriş yapılamadı';render()}
   return;
  }
+ if(k==='club'){act(function(){return upd('club_info',{ad:d.ad.trim(),adres:d.adres.trim(),tel:d.tel.trim(),saatler:d.saatler.trim(),aciklama:d.aciklama.trim()},'id',1)},'Kulüp bilgileri kaydedildi');return}
  if(k==='addmeas'){var a=num(d.kilo),y=num(d.yag),s=num(d.kas);if(a===null||y===null||s===null){toast('Sayıları kontrol et');return}act(function(){return ins('measurements',{member_id:S.om,tarih:todayS(),kilo:a,yag:y,kas:s})},'Ölçüm kaydedildi')}
  else if(k==='addlesson'){act(function(){return ins('lessons',{tarih:d.tarih,saat:d.saat,trainer_id:d.ant,tur:d.tur})},'Ders saati açıldı')}
  else if(k==='reply'){var t=d.t.trim();if(!t)return;act(function(){return ins('messages',{member_id:S.th,gonderen:'staff',metin:t,okundu:true})})}

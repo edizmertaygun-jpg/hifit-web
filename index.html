@@ -2753,11 +2753,32 @@ var HF_TW=[
  hfD('Gün 5 · Hacim Alt vücut',[HF_WARM,['Romanian deadlift',4,10,90],['Hip thrust',4,10,90],['Lunge',4,12,75],['Calf raise',5,20,30],['Plank (60 sn)',3,1,30]])]}
 ];
 
+
+/* Alternatif versiyonlar: aynı yapı, benzer işi yapan farklı hareketler */
+(function(){
+ var SW={'Squat':'Leg press','Leg press':'Squat','Bench press':'Incline press','Incline press':'Bench press','Barbell row':'Seated cable row','Seated cable row':'Barbell row','Lat pulldown':'Barfiks','Barfiks':'Lat pulldown','Deadlift':'Romanian deadlift','Romanian deadlift':'Deadlift','Lateral raise':'Öne kaldırma','Öne kaldırma':'Lateral raise','Biceps curl':'Hammer curl','Triceps pushdown':'Skull crusher','Leg curl':'Leg extension','Leg extension':'Leg curl','Chest fly makinesi':'Şınav','Face pull':'Lateral raise','Lunge':'Hip thrust','Hip thrust':'Lunge','Crunch':'Leg raise','Leg raise':'Crunch','Kettlebell swing':'Burpee','Burpee':'Kettlebell swing','Jumping jack':'Mountain climber','Mountain climber':'Jumping jack','Calf raise':'Calf raise'};
+ var SWH={'Squat':'Lunge','Lunge':'Squat','Crunch':'Leg raise','Leg raise':'Crunch','Hip thrust':'Superman','Superman':'Hip thrust','Jumping jack':'Mountain climber','Mountain climber':'Jumping jack','Plank (30 sn)':'Superman','Plank (45 sn)':'Superman','Plank (60 sn)':'Superman','Dips (sandalyede)':'Şınav','Wall sit (45 sn)':'Lunge'};
+ var n=HF_TW.length,i;
+ for(i=0;i<n;i++){
+  var t=hfClone(HF_TW[i]),m=t.hd==='Evde'?SWH:SW;
+  t.id='w'+(100+i);t.alt=true;t.ad=t.ad+' · Alternatif';
+  t.ac='Aynı programın alternatif hareketli versiyonu: yapı ve seviye aynı, benzer kasları farklı hareketlerle çalıştırır. Sıkılan veya aynı programı uzun süre yapan üyeler için. '+t.ac;
+  t.days.forEach(function(d){
+   var names={};d.ex.forEach(function(e){names[e[0]]=1});
+   d.ex=d.ex.map(function(e){
+    var r=m[e[0]];
+    if(r&&r!==e[0]&&!names[r]){names[r]=1;return [r,e[1],e[2],e[3]]}
+    return e;
+   });
+  });
+  HF_TW.push(t);
+ }
+})();
 /* Her güne 45 dk kardiyo: mevcut kardiyo satırları yerine tek bir 45 dk satırı konur */
 HF_TW.forEach(function(t){
  t.days.forEach(function(d){
   d.ex=d.ex.filter(function(e){return String(e[0]).indexOf('Kardiyo')!==0});
-  d.ex.push([t.hd==='Evde'?'Kardiyo (45 dk tempolu yürüyüş veya koşu)':'Kardiyo (45 dk koşu bandı, bisiklet veya eliptik)',1,1,30]);
+  d.ex.push([t.hd==='Evde'?(t.alt?'Kardiyo (45 dk ip atlama, merdiven veya tempolu yürüyüş)':'Kardiyo (45 dk tempolu yürüyüş veya koşu)'):(t.alt?'Kardiyo (45 dk eliptik, bisiklet veya yürüyüş)':'Kardiyo (45 dk koşu bandı, bisiklet veya eliptik)'),1,1,30]);
  });
  t.ac+=' Her güne 45 dk kardiyo eklidir.';
  t.sure=/\d+-\d+/.test(t.sure)?t.sure.replace(/(\d+)-(\d+)/,function(m,x,y){return (+x+45)+'-'+(+y+45)}):t.sure.replace(/(\d+)/,function(m,x){return (+x+45)});
@@ -2799,6 +2820,19 @@ var HF_TM=[
 {id:'m16',ad:'Vejetaryen kas yapma · 2400 kcal',hedef:'Kas kazanımı · et yemeyenler',kcal:2400,mak:'Protein ~140 g · Karbonhidrat ~290 g · Yağ ~80 g',ac:'Et yemeyen ve kas yapmak isteyen üyeler için. Yumurta, süt ürünü, baklagil ve protein tozu kullanılır.',
  plan:[hfM('Kahvaltı','08:00','4 yumurta, 50 g peynir, 2 dilim ekmek, domates ve salatalık',580),hfM('Ara öğün','10:30','Yoğurt, yulaf, 1 muz, 10 badem',320),hfM('Öğle','13:00','1 kase nohut yemeği, 1 su bardağı pilav, yoğurt, bol salata',650),hfM('Antrenman sonrası','17:30','1 ölçek protein tozu, süt, 1 muz',300),hfM('Akşam','20:00','Mercimek köftesi veya peynirli omlet, 1 kase mercimek çorbası, zeytinyağlı sebze, 1 dilim ekmek',550),HF_NOT]}
 ];
+
+/* Alternatif menüler: aynı kalori ve makro, farklı besinler */
+(function(){
+ var R=[['kırmızı et veya balık','dana eti veya somon'],['et veya balık','dana eti veya somon'],['ızgara tavuk göğsü','fırın hindi göğsü'],['ızgara tavuk','fırın hindi'],['tavuk göğsü','hindi göğsü'],['tavuk veya hindi','hindi veya tavuk but'],['tavuk veya et','hindi veya dana eti'],['tavuk','hindi'],['ızgara balık','fırın somon'],['balık veya et','somon veya dana eti'],['balık veya yağsız et','somon veya yağsız et'],['balık','levrek'],['bulgur pilavı','kinoa'],['bulgur','kinoa'],['pirinç pilavı','esmer pirinç pilavı'],[' pilav veya makarna',' tam buğday makarna veya pilav'],['beyaz peynir','lor peyniri'],['çiğ badem','çiğ fındık'],['badem','fındık'],['ceviz','kaju'],['domates ve salatalık','yeşil salata ve havuç'],['zeytinyağlı sebze','fırında sebze'],['fıstık ezmesi','badem ezmesi'],['mercimek çorbası','ezogelin çorbası'],['menemen','sebzeli omlet']];
+ var n=HF_TM.length,i;
+ for(i=0;i<n;i++){
+  var t=hfClone(HF_TM[i]);
+  t.id='m'+(100+i);t.ad=t.ad+' · Alternatif menü';
+  t.ac='Alternatif menü: aynı kalori ve makro hedefi, farklı besinlerle. '+t.ac;
+  t.plan.forEach(function(x){if(x.kal>0){R.forEach(function(r){x.icerik=x.icerik.split(r[0]).join(r[1])})}});
+  HF_TM.push(t);
+ }
+})();
 function hfClone(o){return JSON.parse(JSON.stringify(o))}
 
 (function(){

@@ -63,6 +63,7 @@ textarea.in{font:inherit;color:var(--text)}
 .who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
 .av{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--surface2);flex:none}
 .sec{flex:1;overflow-y:auto;padding:24px 28px 40px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.hfig{background:#161616;border-radius:12px;padding:8px;margin:10px 0}.hst{margin:8px 0 8px 18px;padding:0;line-height:1.5}.hip{color:var(--accent);font-size:13px}details summary{cursor:pointer;color:var(--accent);margin-bottom:8px}.hday{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}.hex{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:4px 0;font-size:14px}.hex a{color:var(--text);text-decoration:none}.hex span{color:var(--muted)}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
@@ -2466,6 +2467,192 @@ var qrcode = function() {
 }));
 </script>
 <script>
+/* HiFİT ortak içerik: egzersiz rehberi (şemalı), hazır spor programları ve beslenme programları.
+   Hem üye uygulamasına hem yönetim paneline derlenir. ES5, DOM kullanmaz. */
+var HF_SEG={to:48,th:38,sh:38,ua:28,fa:26};
+function hfRad(a){return a*Math.PI/180}
+function hfJoints(p){
+ var L=HF_SEG,h,k,an;
+ if(p.an){an=p.an;k=[an[0]-L.sh*Math.cos(hfRad(p.sh)),an[1]-L.sh*Math.sin(hfRad(p.sh))];h=[k[0]-L.th*Math.cos(hfRad(p.th)),k[1]-L.th*Math.sin(hfRad(p.th))]}
+ else{h=p.h;k=[h[0]+L.th*Math.cos(hfRad(p.th)),h[1]+L.th*Math.sin(hfRad(p.th))];an=[k[0]+L.sh*Math.cos(hfRad(p.sh)),k[1]+L.sh*Math.sin(hfRad(p.sh))]}
+ var n=[h[0]+L.to*Math.cos(hfRad(p.to)),h[1]+L.to*Math.sin(hfRad(p.to))],hd=[n[0]+12*Math.cos(hfRad(p.to)),n[1]+12*Math.sin(hfRad(p.to))];
+ var e=[n[0]+L.ua*Math.cos(hfRad(p.ua)),n[1]+L.ua*Math.sin(hfRad(p.ua))],w=[e[0]+L.fa*Math.cos(hfRad(p.fa)),e[1]+L.fa*Math.sin(hfRad(p.fa))];
+ var j={h:h,k:k,a:an,n:n,hd:hd,e:e,w:w};
+ if(p.l2){j.k2=[h[0]+L.th*Math.cos(hfRad(p.l2[0])),h[1]+L.th*Math.sin(hfRad(p.l2[0]))];j.a2=[j.k2[0]+L.sh*Math.cos(hfRad(p.l2[1])),j.k2[1]+L.sh*Math.sin(hfRad(p.l2[1]))]}
+ return j;
+}
+function hfF(v){return Math.round(v*10)/10}
+function hfLine(a,b,w,c){return '<line x1="'+hfF(a[0])+'" y1="'+hfF(a[1])+'" x2="'+hfF(b[0])+'" y2="'+hfF(b[1])+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
+function hfPose(p,ox){
+ var j=hfJoints(p),fl=p.fl||158,s='',B='#e6e6e6',A='#2fe36a',ft=p.ft===undefined?0:p.ft;
+ s+='<line x1="'+(ox+6)+'" y1="'+fl+'" x2="'+(ox+214)+'" y2="'+fl+'" stroke="#444" stroke-width="2"/>';
+ (p.eq||[]).forEach(function(q){
+  if(q[0]==='line')s+='<line x1="'+(ox+q[1])+'" y1="'+q[2]+'" x2="'+(ox+q[3])+'" y2="'+q[4]+'" stroke="'+(q[6]||'#7a7a7a')+'" stroke-width="'+(q[5]||5)+'" stroke-linecap="round"/>';
+ });
+ function T(pt){return [pt[0]+ox,pt[1]]}
+ var h=T(j.h),k=T(j.k),a=T(j.a),n=T(j.n),hd=T(j.hd),e=T(j.e),w=T(j.w);
+ if(j.k2){var k2=T(j.k2),a2=T(j.a2);s+=hfLine(h,k2,6,'#9a9a9a')+hfLine(k2,a2,6,'#9a9a9a')+hfLine(a2,[a2[0]+12*Math.cos(hfRad(p.ft2===undefined?0:p.ft2)),a2[1]+12*Math.sin(hfRad(p.ft2===undefined?0:p.ft2))],5,'#9a9a9a')}
+ s+=hfLine(h,k,7,B)+hfLine(k,a,7,B)+hfLine(a,[a[0]+12*Math.cos(hfRad(ft)),a[1]+12*Math.sin(hfRad(ft))],5,B);
+ s+=hfLine(h,n,9,B);
+ s+='<circle cx="'+hfF(hd[0])+'" cy="'+hfF(hd[1])+'" r="9" fill="'+B+'"/>';
+ (p.eq||[]).forEach(function(q){
+  if(q[0]==='cab'){s+='<line x1="'+hfF(w[0])+'" y1="'+hfF(w[1])+'" x2="'+(ox+q[1])+'" y2="'+q[2]+'" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="'+(ox+q[1])+'" cy="'+q[2]+'" r="4" fill="#8a8a8a"/>'}
+ });
+ s+=hfLine(n,e,6,A)+hfLine(e,w,6,A);
+ (p.eq||[]).forEach(function(q){
+  if(q[0]==='bbw')s+='<circle cx="'+hfF(w[0])+'" cy="'+hfF(w[1])+'" r="13" fill="#262626" stroke="#bdbdbd" stroke-width="2.5"/><circle cx="'+hfF(w[0])+'" cy="'+hfF(w[1])+'" r="3" fill="#bdbdbd"/>';
+  if(q[0]==='bbs')s+='<circle cx="'+hfF(n[0])+'" cy="'+hfF(n[1]-4)+'" r="12" fill="#262626" stroke="#bdbdbd" stroke-width="2.5"/>';
+  if(q[0]==='db')s+='<circle cx="'+hfF(w[0])+'" cy="'+hfF(w[1])+'" r="8" fill="#262626" stroke="#bdbdbd" stroke-width="2.5"/>';
+  if(q[0]==='bar')s+='<line x1="'+hfF(w[0]-18)+'" y1="'+hfF(w[1])+'" x2="'+hfF(w[0]+18)+'" y2="'+hfF(w[1])+'" stroke="#bdbdbd" stroke-width="4" stroke-linecap="round"/>';
+ });
+ return s;
+}
+function hfFig(poses,w){
+ var n=poses.length,s='<svg viewBox="0 -44 '+(220*n)+' 234" xmlns="http://www.w3.org/2000/svg" role="img" style="width:'+(w||(n===1?'55%':'100%'))+';height:auto;display:block;color:#e6e6e6">';
+ poses.forEach(function(p,i){
+  s+=hfPose(p,i*220);
+  s+='<text x="'+(i*220+110)+'" y="182" fill="#8a8a8a" font-size="12" font-family="sans-serif" text-anchor="middle">'+(n>1?(i===0?'Başlangıç':'Bitiş'):'Duruş')+'</text>';
+ });
+ if(n>1)s+='<text x="220" y="60" fill="#2fe36a" font-size="22" font-family="sans-serif" text-anchor="middle">›</text>';
+ return s+'</svg>';
+}
+/* ---------- egzersiz rehberi ---------- */
+var HF_ST={an:[110,154],to:270,th:90,sh:90,ua:90,fa:90};
+function hfP(o,x){var r={},k;for(k in o)r[k]=o[k];for(k in x)r[k]=x[k];return r}
+var HF_EX=[
+{id:'squat',ad:'Squat',al:['squat','çömelme'],kas:'Bacak ön, kalça',ekip:'Halter',poz:[hfP(HF_ST,{ua:60,fa:230,eq:[['bbs']]}),hfP(HF_ST,{to:300,th:355,sh:105,ua:60,fa:230,eq:[['bbs']]})],
+ ad1:['Halteri omuz arkasına yerleştir, ayaklar omuz genişliğinde, parmak uçları hafif dışa.','Göğsü dik tut, kalçayı geriye ve aşağı doğru oturt.','Uyluklar yere paralel olunca dur.','Topuklarından iterek ayağa kalk.'],ip:['Dizler ayak parmak yönünde gitsin, içe kapanmasın.','Bel doğal kavisinde kalsın, yuvarlama.']},
+{id:'lunge',ad:'Lunge (ileri adım)',al:['lunge','ileri adim'],kas:'Bacak, kalça',ekip:'Dumbbell (isteğe bağlı)',poz:[hfP(HF_ST,{eq:[['db']]}),hfP(HF_ST,{an:[140,154],th:20,l2:[100,165],eq:[['db']]})],
+ ad1:['Dik dur, ellerde dumbbell veya boş eller yanda.','Bir adım ileri at, iki dizi 90 dereceye kadar bük.','Arka diz yere yaklaşsın ama değmesin.','Öndeki topuğa basarak başlangıca dön, bacak değiştir.'],ip:['Gövde dik kalsın.','Öndeki diz ayak ucunu çok geçmesin.']},
+{id:'deadlift',ad:'Deadlift',al:['deadlift','ölü kaldırış'],kas:'Sırt, kalça, arka bacak',ekip:'Halter',poz:[hfP(HF_ST,{to:330,th:40,sh:100,ua:95,fa:95,eq:[['bbw']]}),hfP(HF_ST,{ua:90,fa:90,eq:[['bbw']]})],
+ ad1:['Halter ayak ortasının üstünde, ayaklar kalça genişliğinde.','Kalçayı geri it, sırtı düz tutarak halteri kavra.','Bacakları ve kalçayı birlikte açarak halteri bacağına yakın kaldır.','Tamamen dik durunca kalçayı geri iterek kontrollü indir.'],ip:['Sırt yuvarlanmasın, bakış hafif öne.','Halter vücuttan uzaklaşmasın.']},
+{id:'rdl',ad:'Romanian deadlift',al:['romanian','rdl','rumen'],kas:'Arka bacak, kalça',ekip:'Halter veya dumbbell',poz:[hfP(HF_ST,{eq:[['bbw']]}),hfP(HF_ST,{to:345,th:70,sh:95,ua:95,fa:95,eq:[['bbw']]})],
+ ad1:['Dik dur, halter uyluk önünde, dizler hafif bükülü.','Kalçayı geriye iterek gövdeyi öne eğ, halter bacak boyunca insin.','Arka bacakta gerginlik hisset, sırt düz kalsın.','Kalçayı öne iterek başlangıca dön.'],ip:['Hareket kalçadan gelsin, bel yuvarlanmasın.','Halter bacağa yakın insin.']},
+{id:'bench',ad:'Bench press',al:['bench press','dumbbell bench','göğüs press','chest press'],kas:'Göğüs, ön omuz, arka kol',ekip:'Halter, bench',poz:[
+ {h:[70,115],to:0,th:195,sh:95,ua:270,fa:270,fl:146,eq:[['line',30,125,150,125,6],['line',50,125,50,146,4],['line',130,125,130,146,4],['bbw']]},
+ {h:[70,115],to:0,th:195,sh:95,ua:165,fa:270,fl:146,eq:[['line',30,125,150,125,6],['line',50,125,50,146,4],['line',130,125,130,146,4],['bbw']]}],
+ ad1:['Bench üzerine sırtüstü uzan, ayaklar yerde, omuz kürekleri geride.','Halteri omuzdan biraz geniş tut, göğse doğru kontrollü indir.','Göğsün hemen üstünde dur.','Dirsekleri açarak yukarı it.'],ip:['Kalça bench’ten kalkmasın.','Bilekler düz, halter alt bilek üzerinde dursun.']},
+{id:'incline',ad:'Incline press (eğimli)',al:['incline'],kas:'Üst göğüs, omuz',ekip:'Dumbbell, eğimli bench',poz:[
+ {h:[62,118],to:320,th:200,sh:95,ua:265,fa:265,fl:146,eq:[['line',35,126,70,126,6],['line',62,124,108,84,6],['db']]},
+ {h:[62,118],to:320,th:200,sh:95,ua:150,fa:270,fl:146,eq:[['line',35,126,70,126,6],['line',62,124,108,84,6],['db']]}],
+ ad1:['Bench’i 30 derece eğime ayarla, dumbbell ile otur ve sırtı yasla.','Dumbbell’leri göğüs üstünde yukarı it.','Dirsekler hafif dışa açık, göğüs hizasına kadar yavaş indir.','Kontrollü şekilde yukarı it.'],ip:['Eğim 45 dereceyi geçmesin, yoksa omuz yüklenir.']},
+{id:'pushup',ad:'Şınav (push-up)',al:['şınav','push-up','pushup','push up'],kas:'Göğüs, omuz, arka kol',ekip:'Ekipmansız',poz:[
+ {h:[113.8,119.9],to:335,th:155,sh:155,ua:90,fa:90,ft:75,fl:154},{h:[119.9,138.8],to:350,th:170,sh:170,ua:140,fa:10,ft:80,fl:154}],
+ ad1:['Eller omuz genişliğinden biraz geniş, vücut baştan topuğa düz çizgi.','Dirsekleri bükerek göğsü yere yaklaştır.','Kalça düşmesin, karın sıkı.','Yere itilerek başlangıca dön.'],ip:['Zorlanıyorsan dizlerin üzerinde yap.','Dirsekler 45 derece açıyla gövdeye yakın dursun.']},
+{id:'ohp',ad:'Omuz press',al:['omuz press','shoulder press','overhead press','military'],kas:'Omuz, arka kol',ekip:'Dumbbell veya halter',poz:[hfP(HF_ST,{ua:80,fa:270,eq:[['db']]}),hfP(HF_ST,{ua:270,fa:270,eq:[['db']]})],
+ ad1:['Dik dur veya otur, dumbbell’ler omuz hizasında, avuçlar öne.','Kollar tam uzanana kadar yukarı it.','Kısa süre dur, omuz hizasına kontrollü indir.'],ip:['Bel kavislenmesin, karnı sık.','Başın üstünde dirsekleri kilitleme.']},
+{id:'curl',ad:'Biceps curl',al:['biceps','curl','pazı'],kas:'Ön kol (biceps)',ekip:'Dumbbell',poz:[hfP(HF_ST,{eq:[['db']]}),hfP(HF_ST,{fa:300,eq:[['db']]})],
+ ad1:['Dik dur, dumbbell’ler yanda, avuçlar öne.','Dirsekleri vücuda yapışık tutarak dumbbell’i omuza kaldır.','Üstte kasılmayı hisset, yavaşça indir.'],ip:['Gövdeyi sallama, ağırlık fazla gelirse azalt.']},
+{id:'frontraise',ad:'Öne kaldırma (front raise)',al:['front raise','öne kaldırma'],kas:'Ön omuz',ekip:'Dumbbell',poz:[hfP(HF_ST,{eq:[['db']]}),hfP(HF_ST,{ua:0,fa:0,eq:[['db']]})],
+ ad1:['Dik dur, dumbbell’ler uyluk önünde.','Kolları omuz hizasına kadar öne kaldır.','Kısa dur, yavaş indir.'],ip:['Hafif ağırlık kullan, sallanma.']},
+{id:'pushdown',ad:'Triceps pushdown',al:['pushdown','triceps','arka kol'],kas:'Arka kol (triceps)',ekip:'Kablo istasyonu',poz:[hfP(HF_ST,{ua:90,fa:330,eq:[['cab',160,-30]]}),hfP(HF_ST,{ua:90,fa:90,eq:[['cab',160,-30]]})],
+ ad1:['Kablonun karşısında dik dur, dirsekler vücuda yapışık.','Kolu aşağı doğru tam uzat.','Üstte bir an kasıl, kontrollü kola dön.'],ip:['Dirsekler yerinde sabit kalsın.']},
+{id:'calf',ad:'Calf raise (baldır)',al:['calf','baldır'],kas:'Baldır',ekip:'Ekipmansız veya dumbbell',poz:[hfP(HF_ST,{}),hfP(HF_ST,{an:[110,148],ft:55})],
+ ad1:['Dik dur, ayaklar kalça genişliğinde.','Parmak uçlarında yükselerek topuklarını kaldır.','Üstte bir an bekle, yavaşça in.'],ip:['Basamak kenarında yapınca hareket aralığı artar.']},
+{id:'row',ad:'Barbell row',al:['barbell row','row','kürek'],kas:'Sırt, arka omuz, biceps',ekip:'Halter',poz:[hfP(HF_ST,{to:335,th:35,sh:100,eq:[['bbw']]}),hfP(HF_ST,{to:335,th:35,sh:100,ua:200,fa:95,eq:[['bbw']]})],
+ ad1:['Dizler hafif bükülü, gövde öne eğik, sırt düz.','Halteri karnına doğru çek, dirsekler gövdeye yakın.','Kürek kemiklerini birleştir, kısa dur.','Kontrollü indir.'],ip:['Gövde sallanmasın, bel düz kalsın.']},
+{id:'pulldown',ad:'Lat pulldown',al:['lat pulldown','pulldown','sırt çekiş'],kas:'Sırt (kanat), biceps',ekip:'Lat makinesi',poz:[
+ {h:[110,122],to:260,th:355,sh:95,ua:290,fa:290,eq:[['line',85,126,140,126,6],['cab',118,-30]]},
+ {h:[110,122],to:260,th:355,sh:95,ua:100,fa:285,eq:[['line',85,126,140,126,6],['cab',118,-30]]}],
+ ad1:['Dizleri pede sıkıştır, barı omuzdan geniş kavra.','Gövdeyi hafif geriye yatır, barı üst göğse doğru çek.','Dirsekleri aşağı ve geriye indir, sırtı sık.','Kollar uzanana kadar kontrollü bırak.'],ip:['Barı enseye değil göğse çek.','Omuzlar kulaklara kalkmasın.']},
+{id:'seatedrow',ad:'Seated cable row',al:['seated cable','kablo row','oturarak kürek'],kas:'Sırt, arka omuz',ekip:'Kablo istasyonu',poz:[
+ {h:[80,122],to:270,th:358,sh:358,ua:0,fa:0,eq:[['line',50,126,100,126,6],['line',158,100,158,150,5],['cab',210,74]]},
+ {h:[80,122],to:270,th:358,sh:358,ua:170,fa:5,eq:[['line',50,126,100,126,6],['line',158,100,158,150,5],['cab',210,74]]}],
+ ad1:['Ayakları pede dayayıp otur, dizler hafif bükülü, sırt dik.','Tutacağı karnına doğru çek, dirsekler gövdeye yakın.','Kürek kemiklerini sık, bir an bekle.','Kolları öne uzatarak kontrollü dön.'],ip:['Gövdeyi ileri geri sallama.']},
+{id:'pullup',ad:'Barfiks (pull-up)',al:['barfiks','pull-up','pullup','pull up'],kas:'Sırt, biceps',ekip:'Barfiks barı',poz:[
+ {h:[110,88],to:270,th:80,sh:210,ua:270,fa:270,eq:[['line',70,-14,150,-14,5]]},
+ {h:[110,32],to:270,th:80,sh:210,ua:85,fa:275,eq:[['line',70,-14,150,-14,5]]}],
+ ad1:['Barı omuzdan geniş kavra, kollar tam uzanık asıl.','Dirsekleri aşağı çekerek çeneyi barın üstüne getir.','Üstte bir an dur.','Kontrollü şekilde tam indir.'],ip:['Sallanma yapma.','Zorlanıyorsan lastik veya asistan makine kullan.']},
+{id:'legpress',ad:'Leg press',al:['leg press','bacak press'],kas:'Bacak ön, kalça',ekip:'Leg press makinesi',poz:[
+ {h:[60,125],to:235,th:300,sh:30,ua:80,fa:150,eq:[['line',32,86,60,125,6],['line',121,88,121,134,5]]},
+ {h:[60,125],to:235,th:320,sh:320,ua:80,fa:150,eq:[['line',32,86,60,125,6],['line',128,52,128,100,5]]}],
+ ad1:['Sırtı ve kalçayı sırtlığa yasla, ayaklar platformda omuz genişliğinde.','Platformu dizler hafif bükülü olana kadar it, dizleri kilitleme.','Dizler 90 dereceye gelene kadar kontrollü indir.'],ip:['Kalça sırtlıktan kalkmasın.','Dizler içe kapanmasın.']},
+{id:'plank',ad:'Plank',al:['plank'],kas:'Karın, bel, omuz',ekip:'Ekipmansız',poz:[{h:[120,136.2],to:348,th:168,sh:168,ua:90,fa:0,ft:80,fl:156}],
+ ad1:['Dirsekler omuz altında, ön kollar yerde.','Vücudu baştan topuğa düz çizgide tut.','Karnı ve kalçayı sık, nefes almaya devam et.','Süreyi doldurunca yavaşça yere in.'],ip:['Kalça yukarı kalkmasın, bel çökmesin.']},
+{id:'crunch',ad:'Crunch (karın)',al:['crunch','mekik'],kas:'Karın',ekip:'Ekipmansız',poz:[{h:[95,140],to:0,th:225,sh:100,ua:300,fa:170,fl:150},{h:[95,140],to:330,th:225,sh:100,ua:300,fa:170,fl:150}],
+ ad1:['Sırtüstü yat, dizler bükülü, eller şakakta.','Omuzları yerden kaldırıp karnı sık.','Üstte bir an bekle, yavaşça in.'],ip:['Boynu çekme, hareket karından gelsin.']},
+{id:'legraise',ad:'Leg raise (bacak kaldırma)',al:['leg raise','bacak kaldır'],kas:'Alt karın',ekip:'Ekipmansız',poz:[{h:[130,140],to:0,th:180,sh:180,ua:180,fa:180,fl:150},{h:[130,140],to:0,th:270,sh:270,ua:180,fa:180,fl:150}],
+ ad1:['Sırtüstü yat, bacaklar düz, eller yanda.','Bacakları 90 dereceye kadar yukarı kaldır.','Yavaşça indir, topuk yere değmesin.'],ip:['Bel yerden kalkmasın.']},
+{id:'hipthrust',ad:'Hip thrust',al:['hip thrust','kalça itiş','glute bridge'],kas:'Kalça',ekip:'Bench, halter (isteğe bağlı)',poz:[
+ {an:[130,154],to:200,th:345,sh:95,ua:10,fa:5,eq:[['line',20,112,64,112,6],['line',30,112,30,158,4],['bbw']]},
+ {an:[130,154],to:170,th:40,sh:95,ua:10,fa:5,eq:[['line',20,112,64,112,6],['line',30,112,30,158,4],['bbw']]}],
+ ad1:['Üst sırtı bench’e yasla, ayaklar yerde, dizler bükülü.','Kalçayı yukarı iterek vücudu diz-kalça-omuz çizgisine getir.','Üstte kalçayı sık, yavaşça in.'],ip:['Çene göğse hafif yakın, bel kavislenmesin.']},
+{id:'legcurl',ad:'Leg curl',al:['leg curl','bacak curl'],kas:'Arka bacak',ekip:'Leg curl makinesi',poz:null,ad1:['Makinede yüzüstü yat veya otur, pedi topuğun üstüne ayarla.','Topuğu kalçaya doğru çek.','Üstte kasıl, yavaş bırak.'],ip:['Kalça sabit kalsın.']},
+{id:'fly',ad:'Chest fly makinesi',al:['fly','chest fly'],kas:'Göğüs',ekip:'Fly makinesi',poz:null,ad1:['Sırtı yasla, kollar yan açık, dirsekler hafif bükülü.','Kolları önde birleştirerek göğsü sık.','Yavaşça açarak başlangıca dön.'],ip:['Omuzlar öne düşmesin.']},
+{id:'facepull',ad:'Face pull',al:['face pull'],kas:'Arka omuz, üst sırt',ekip:'Kablo, halat',poz:null,ad1:['Kabloyu yüz hizasına ayarla, halatı iki elle kavra.','Halatı yüzüne doğru çek, dirsekler yukarıda ve dışa açık.','Kürek kemiklerini sık, bir an bekle.','Kontrollü bırak.'],ip:['Hafif ağırlıkla yüksek tekrar yap.']},
+{id:'lateral',ad:'Lateral raise (yana kaldırma)',al:['lateral raise','yana kaldırma','yana açış'],kas:'Yan omuz',ekip:'Dumbbell',poz:null,ad1:['Dik dur, dumbbell’ler yanda, dirsekler hafif bükülü.','Kolları yana doğru omuz hizasına kadar kaldır.','Üstte bir an bekle, yavaşça indir.'],ip:['Hafif ağırlık kullan, omuzları kulağa kaldırma.','Gövdeyi sallama.']},
+{id:'cardio',ad:'Kardiyo (koşu bandı, bisiklet)',al:['kardiyo','koşu bandı','bisiklet','eliptik','yürüyüş'],kas:'Kalp ve dayanıklılık',ekip:'Koşu bandı, bisiklet veya eliptik',poz:null,ad1:['Konuşabilecek tempoda başla (nabız maksimumun %60-70’i).','Süreyi program kartındaki dakika kadar sürdür.','Bitirirken 2-3 dakika tempoyu düşür.'],ip:['Yağ yakımı için haftada 3-4 kez, 20-40 dakika idealdir.']},
+{id:'jj',ad:'Jumping jack',al:['jumping jack'],kas:'Tüm vücut, kardiyo',ekip:'Ekipmansız',poz:null,ad1:['Ayaklar bitişik, kollar yanda başla.','Zıplayarak ayakları açarken kolları baş üstünde birleştir.','Aynı ritimle başlangıca dön.'],ip:['Dizleri yumuşak bük, yumuşak in.']},
+{id:'burpee',ad:'Burpee',al:['burpee'],kas:'Tüm vücut, kardiyo',ekip:'Ekipmansız',poz:null,ad1:['Dik dur, çömel ve elleri yere koy.','Ayakları geriye atıp şınav pozisyonuna geç.','Ayakları geri çek ve yukarı zıpla.'],ip:['Başlangıçta yavaş tempoda yap.']},
+{id:'warm',ad:'Isınma',al:['isinma','ısınma'],kas:'Tüm vücut',ekip:'Koşu bandı veya bisiklet',poz:null,ad1:['5-8 dakika düşük tempoda yürüyüş, bisiklet veya eliptik.','Omuz, kalça ve diz eklemlerini çevirerek aç.','Esas hareketin hafif ağırlıklı ilk setini ısınma olarak yap.'],ip:['Kalp atışı hafif yükselsin, terlemeye başla.']}
+];
+function hfNrm(t){return String(t).toLowerCase().replace(/ı/g,'i').replace(/İ/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c')}
+function hfFind(name){
+ var n=hfNrm(name),best=null,bl=0;
+ HF_EX.forEach(function(e){e.al.concat([e.ad]).forEach(function(a){var x=hfNrm(a);if(n.indexOf(x)>=0&&x.length>bl){best=e;bl=x.length}})});
+ return best;
+}
+
+/* ---------- hazır spor programları ---------- */
+function hfD(n,a){return {n:n,ex:a}}
+var HF_WARM=['Isınma (8 dk yürüyüş veya bisiklet)',1,1,30];
+var HF_TW=[
+{id:'w1',ad:'Başlangıç · 3 gün Tam Vücut',sev:'Başlangıç',gun:3,sure:'45-50 dk',ac:'Salona yeni başlayanlar için. Haftada 3 gün, arada dinlenme günü. Tüm kas gruplarını dengeli çalıştırır, ağırlığı ilk haftalarda hafif tut ve tekniği öğren.',
+ days:[hfD('Gün 1 · Tam Vücut A',[HF_WARM,['Leg press',3,12,60],['Incline press',3,12,60],['Lat pulldown',3,12,60],['Omuz press',3,12,60],['Plank (30 sn)',3,1,30]]),
+ hfD('Gün 2 · Tam Vücut B',[HF_WARM,['Squat',3,12,60],['Şınav',3,10,60],['Seated cable row',3,12,60],['Biceps curl',3,12,45],['Triceps pushdown',3,12,45],['Crunch',3,15,30]]),
+ hfD('Gün 3 · Tam Vücut C',[HF_WARM,['Romanian deadlift',3,10,60],['Bench press',3,10,60],['Lat pulldown',3,12,60],['Lunge',3,10,60],['Öne kaldırma',3,12,45],['Leg raise',3,12,30]])]},
+{id:'w2',ad:'Başlangıç · Evde ekipmansız',sev:'Başlangıç',gun:3,sure:'30-40 dk',ac:'Salona gelemeyen veya evde başlamak isteyenler için. Ekipman gerekmez, vücut ağırlığıyla çalışılır.',
+ days:[hfD('Gün 1 · Alt vücut',[['Isınma (5 dk yerinde yürüyüş)',1,1,30],['Squat',4,15,45],['Lunge',3,10,45],['Hip thrust',3,15,45],['Calf raise',3,20,30],['Plank (30 sn)',3,1,30]]),
+ hfD('Gün 2 · Üst vücut ve karın',[['Isınma (5 dk yerinde yürüyüş)',1,1,30],['Şınav',4,8,60],['Jumping jack',3,30,30],['Crunch',3,15,30],['Leg raise',3,12,30],['Plank (30 sn)',3,1,30]]),
+ hfD('Gün 3 · Tüm vücut devre',[['Isınma (5 dk yerinde yürüyüş)',1,1,30],['Squat',3,15,30],['Şınav',3,8,30],['Burpee',3,8,45],['Jumping jack',3,30,30],['Crunch',3,20,30]])]},
+{id:'w3',ad:'Orta · 4 gün Üst / Alt',sev:'Orta',gun:4,sure:'55-65 dk',ac:'En az 6 ay düzenli antrenman yapmış üyeler için. Üst ve alt vücut dönüşümlü, her bölge haftada 2 kez çalışır.',
+ days:[hfD('Gün 1 · Üst vücut A',[HF_WARM,['Bench press',4,8,90],['Barbell row',4,8,90],['Omuz press',3,10,60],['Lat pulldown',3,10,60],['Biceps curl',3,12,45],['Triceps pushdown',3,12,45]]),
+ hfD('Gün 2 · Alt vücut A',[HF_WARM,['Squat',4,8,90],['Romanian deadlift',3,10,90],['Leg press',3,12,60],['Leg curl',3,12,45],['Calf raise',4,15,30],['Plank (45 sn)',3,1,30]]),
+ hfD('Gün 3 · Üst vücut B',[HF_WARM,['Incline press',4,10,75],['Seated cable row',4,10,75],['Lateral raise',3,12,45],['Barfiks',3,6,90],['Face pull',3,15,45],['Biceps curl',3,12,45]]),
+ hfD('Gün 4 · Alt vücut B',[HF_WARM,['Deadlift',4,6,120],['Lunge',3,10,60],['Hip thrust',3,12,60],['Leg curl',3,12,45],['Calf raise',4,15,30],['Leg raise',3,15,30]])]},
+{id:'w4',ad:'İleri · 5 gün Bölgesel',sev:'İleri',gun:5,sure:'60-75 dk',ac:'Düzenli ve tecrübeli üyeler için. Her gün bir bölge hedeflenir, hacim yüksektir. Bol protein ve yeterli uyku şarttır.',
+ days:[hfD('Gün 1 · Göğüs',[HF_WARM,['Bench press',5,8,90],['Incline press',4,10,75],['Chest fly makinesi',4,12,60],['Şınav',3,15,45],['Triceps pushdown',3,12,45]]),
+ hfD('Gün 2 · Sırt',[HF_WARM,['Deadlift',4,6,120],['Lat pulldown',4,10,75],['Barbell row',4,8,90],['Seated cable row',3,12,60],['Face pull',3,15,45]]),
+ hfD('Gün 3 · Omuz ve Kol',[HF_WARM,['Omuz press',4,10,75],['Lateral raise',4,12,45],['Öne kaldırma',3,12,45],['Biceps curl',4,10,60],['Triceps pushdown',4,10,60]]),
+ hfD('Gün 4 · Bacak',[HF_WARM,['Squat',5,8,120],['Leg press',4,12,75],['Romanian deadlift',4,10,90],['Leg curl',3,12,60],['Calf raise',5,15,30]]),
+ hfD('Gün 5 · Karın ve Kardiyo',[HF_WARM,['Crunch',4,20,30],['Leg raise',4,15,30],['Plank (60 sn)',3,1,30],['Kardiyo (20 dk koşu bandı)',1,1,30]])]},
+{id:'w5',ad:'Profesyonel · 6 gün Push / Pull / Legs',sev:'Profesyonel',gun:6,sure:'75-90 dk',ac:'Yarışma ve ileri seviye için. İt-çek-bacak ayrımı haftada iki kez döner. Yüksek hacim, kısa dinlenme. Düzenli deload haftası uygula, ilerlemeyi kayıt altında tut.',
+ days:[hfD('Gün 1 · Push A',[HF_WARM,['Bench press',5,6,120],['Incline press',4,10,90],['Omuz press',4,8,90],['Lateral raise',4,15,45],['Chest fly makinesi',3,15,45],['Triceps pushdown',4,12,45]]),
+ hfD('Gün 2 · Pull A',[HF_WARM,['Deadlift',5,5,150],['Barfiks',4,8,90],['Barbell row',4,8,90],['Seated cable row',3,12,60],['Face pull',4,15,45],['Biceps curl',4,10,45]]),
+ hfD('Gün 3 · Legs A',[HF_WARM,['Squat',5,6,150],['Leg press',4,12,90],['Romanian deadlift',4,10,90],['Leg curl',4,12,60],['Calf raise',5,15,30],['Leg raise',4,15,30]]),
+ hfD('Gün 4 · Push B',[HF_WARM,['Omuz press',5,8,90],['Incline press',4,10,75],['Bench press',4,10,90],['Lateral raise',5,15,45],['Şınav',3,20,45],['Triceps pushdown',4,15,45]]),
+ hfD('Gün 5 · Pull B',[HF_WARM,['Lat pulldown',4,10,75],['Seated cable row',4,10,75],['Barbell row',4,10,90],['Barfiks',3,10,90],['Face pull',4,15,45],['Biceps curl',4,12,45]]),
+ hfD('Gün 6 · Legs B',[HF_WARM,['Squat',4,10,120],['Hip thrust',4,10,90],['Lunge',4,12,75],['Leg curl',4,12,60],['Calf raise',5,20,30],['Plank (60 sn)',3,1,30]])]},
+{id:'w6',ad:'Yağ yakımı · Kilolu üyeler için 4 gün',sev:'Özel',gun:4,sure:'50-60 dk',ac:'Kilo vermek isteyenler için. Eklem dostu hareketler, orta tempo ve kardiyo birlikte. Beslenme listesi ile birlikte uygula.',
+ days:[hfD('Gün 1 · Tam vücut devre',[HF_WARM,['Leg press',3,15,45],['Lat pulldown',3,15,45],['Incline press',3,15,45],['Omuz press',3,12,45],['Kardiyo (15 dk koşu bandı)',1,1,30]]),
+ hfD('Gün 2 · Kardiyo ve karın',[HF_WARM,['Kardiyo (30 dk bisiklet)',1,1,30],['Crunch',3,20,30],['Leg raise',3,15,30],['Plank (30 sn)',3,1,30]]),
+ hfD('Gün 3 · Alt vücut ve kardiyo',[HF_WARM,['Squat',3,15,60],['Lunge',3,12,60],['Hip thrust',3,15,45],['Calf raise',3,20,30],['Kardiyo (15 dk eliptik)',1,1,30]]),
+ hfD('Gün 4 · Üst vücut ve kardiyo',[HF_WARM,['Seated cable row',3,15,45],['Şınav',3,10,45],['Biceps curl',3,15,30],['Triceps pushdown',3,15,30],['Kardiyo (20 dk yürüyüş, eğimli)',1,1,30]])]},
+{id:'w7',ad:'Kütle · Zayıf ve kilo almak isteyenler için 4 gün',sev:'Özel',gun:4,sure:'55-65 dk',ac:'Ektomorf yapılı, kilo almak ve kas yapmak isteyenler için. Büyük bileşik hareketler, az tekrar, uzun dinlenme. Kardiyoyu azalt, beslenme listesinde kalori fazlası ver.',
+ days:[hfD('Gün 1 · Göğüs ve Arka Kol',[HF_WARM,['Bench press',5,5,150],['Incline press',4,8,90],['Triceps pushdown',3,10,60]]),
+ hfD('Gün 2 · Bacak',[HF_WARM,['Squat',5,5,150],['Romanian deadlift',3,8,120],['Leg press',3,10,90],['Calf raise',4,12,45]]),
+ hfD('Gün 3 · Sırt ve Biceps',[HF_WARM,['Deadlift',5,5,150],['Barbell row',4,8,90],['Barfiks',3,6,90],['Biceps curl',3,10,60]]),
+ hfD('Gün 4 · Omuz ve Karın',[HF_WARM,['Omuz press',5,6,120],['Lateral raise',3,12,60],['Face pull',3,15,45],['Crunch',3,15,30]])]}
+];
+/* ---------- hazır beslenme programları ---------- */
+function hfM(ad,saat,ic,kal){return {ad:ad,saat:saat,icerik:ic,kal:kal}}
+var HF_NOT=hfM('Notlar','','Günde 2,5-3 litre su iç. Öğünleri atlama. Yağı ve şekeri ölç. Bu liste örnek bir plandır, kişiye göre uyarlanmalıdır. Sağlık sorunu olan üyeler doktor veya diyetisyene danışmalı.',0);
+var HF_TM=[
+{id:'m1',ad:'Kilo verme · 1600 kcal',hedef:'Kilolu · yağ yakımı',kcal:1600,mak:'Protein ~120 g · Karbonhidrat ~160 g · Yağ ~50 g',ac:'Kilo vermek isteyen, hareketi az olan üyeler için. Haftada 0,5-0,75 kg kayıp hedeflenir.',
+ plan:[hfM('Kahvaltı','08:00','2 haşlanmış yumurta, 1 dilim tam buğday ekmek, domates ve salatalık, şekersiz çay',330),hfM('Ara öğün','10:30','1 elma ve 10 çiğ badem',150),hfM('Öğle','13:00','150 g ızgara tavuk göğsü, 4 yemek kaşığı bulgur pilavı, bol mevsim salata (1 tatlı kaşığı zeytinyağı)',450),hfM('Ara öğün','16:30','200 g sade yoğurt, 1 yemek kaşığı yulaf',150),hfM('Akşam','19:30','150 g ızgara balık veya yağsız köfte, zeytinyağlı sebze yemeği, 1 dilim ekmek',420),hfM('Gece','22:00','1 su bardağı kefir veya yağsız süt',100),HF_NOT]},
+{id:'m2',ad:'Kilo verme · 1900 kcal',hedef:'Kilolu · aktif üyeler',kcal:1900,mak:'Protein ~140 g · Karbonhidrat ~200 g · Yağ ~60 g',ac:'Haftada 3-4 gün antrenman yapan ve kilo vermek isteyen üyeler için.',
+ plan:[hfM('Kahvaltı','08:00','Sebzeli 2 yumurtalı omlet, 40 g beyaz peynir, 2 dilim tam buğday ekmek, domates ve salatalık',400),hfM('Ara öğün','10:30','1 muz ve 10 çiğ badem',180),hfM('Öğle','13:00','180 g ızgara tavuk, 6 yemek kaşığı pirinç pilavı, mevsim salata, 1 yemek kaşığı zeytinyağı',520),hfM('Ara öğün','16:30','200 g yoğurt, 1 yemek kaşığı yulaf, 1 meyve',200),hfM('Akşam','19:30','150 g ızgara kırmızı et veya balık, zeytinyağlı sebze, 2 yemek kaşığı bulgur',450),hfM('Gece','22:00','200 ml süt ve 3 ceviz içi',150),HF_NOT]},
+{id:'m3',ad:'Dengeli · 2200 kcal (kilo koruma)',hedef:'Normal kilo · koruma',kcal:2200,mak:'Protein ~150 g · Karbonhidrat ~250 g · Yağ ~70 g',ac:'Kilosunu korumak ve formda kalmak isteyen üyeler için.',
+ plan:[hfM('Kahvaltı','08:00','3 yumurtalı menemen, 50 g peynir, 2 dilim ekmek, zeytin, domates ve salatalık',500),hfM('Ara öğün','10:30','1 muz, 15 badem veya ceviz',200),hfM('Öğle','13:00','180 g tavuk veya et, 1 su bardağı pilav veya makarna, salata, 1 yemek kaşığı zeytinyağı',650),hfM('Ara öğün','16:30','Tam yağlı yoğurt, yulaf ve meyve',250),hfM('Akşam','19:30','180 g balık veya et, zeytinyağlı sebze, 3 yemek kaşığı bulgur, 1 dilim ekmek',600),HF_NOT]},
+{id:'m4',ad:'Kilo alma · 2800 kcal',hedef:'Zayıf · kilo almak isteyenler',kcal:2800,mak:'Protein ~160 g · Karbonhidrat ~350 g · Yağ ~95 g',ac:'Kilo almakta zorlanan, ince yapılı üyeler için. Kalori fazlası verir, öğün atlamamak önemlidir.',
+ plan:[hfM('Kahvaltı','07:30','3 yumurta, 50 g peynir, 3 dilim ekmek, 1 yemek kaşığı tereyağı veya zeytin, 1 bardak süt',650),hfM('Ara öğün','10:00','60 g yulaf, süt, 1 muz, 1 yemek kaşığı fıstık ezmesi',400),hfM('Öğle','13:00','200 g tavuk veya et, 1,5 su bardağı pilav veya makarna, salata, 1 yemek kaşığı zeytinyağı, yoğurt',750),hfM('Ara öğün','16:30','Tam yağlı yoğurt, 1 avuç ceviz ve badem, 1 meyve',350),hfM('Akşam','19:30','200 g et veya balık, patates veya bulgur, zeytinyağlı sebze, 1 dilim ekmek',650),HF_NOT]},
+{id:'m5',ad:'Kilo alma · 3300 kcal',hedef:'Zayıf · hızlı metabolizma',kcal:3300,mak:'Protein ~180 g · Karbonhidrat ~420 g · Yağ ~110 g',ac:'Çok zayıf ya da hızlı metabolizmalı, yoğun antrenman yapan üyeler için. Sıvı kalori (shake) destek olur.',
+ plan:[hfM('Kahvaltı','07:30','4 yumurtalı omlet, 60 g peynir, 3 dilim ekmek, bal, 1 bardak süt, 1 muz',750),hfM('Ara öğün','10:00','Yulaf, süt, muz, 2 yemek kaşığı fıstık ezmesi',450),hfM('Öğle','13:00','250 g tavuk veya et, 2 su bardağı pilav veya makarna, salata, zeytinyağı, yoğurt',850),hfM('Ara öğün','16:30','Protein shake (süt ile), 1 muz, 1 avuç kuruyemiş',450),hfM('Akşam','19:30','250 g et veya balık, patates veya pilav, zeytinyağlı sebze, 2 dilim ekmek',800),HF_NOT]},
+{id:'m6',ad:'Yüksek protein · 2500 kcal (kas yapma)',hedef:'Kas kazanımı',kcal:2500,mak:'Protein ~200 g · Karbonhidrat ~270 g · Yağ ~75 g',ac:'Kas kütlesi kazanmak isteyen, düzenli ağırlık çalışan üyeler için. Antrenman sonrası öğünü atlama.',
+ plan:[hfM('Kahvaltı','08:00','4 yumurta (2 bütün, 2 akı), 50 g peynir, 2 dilim ekmek, domates ve salatalık',600),hfM('Ara öğün','10:30','Yoğurt, yulaf, 1 muz, 10 badem',300),hfM('Öğle','13:00','200 g tavuk göğsü, 1 su bardağı pilav, bol salata, 1 yemek kaşığı zeytinyağı',650),hfM('Antrenman sonrası','17:30','1 ölçek protein tozu, 1 muz, 2 pirinç keki',300),hfM('Akşam','20:00','200 g balık veya et, bulgur veya patates, zeytinyağlı sebze',650),HF_NOT]}
+];
+function hfClone(o){return JSON.parse(JSON.stringify(o))}
+
 (function(){
 var SB_URL='https://ocuvamgwuplrfbaykaif.supabase.co',SB_KEY='sb_publishable_rT7hknEXQRiTuXiVER0zKA_K9mPWXlG';
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -2505,6 +2692,7 @@ function ago(t){var m=Math.round((Date.now()-new Date(t).getTime())/60000);if(m<
 var S={fm:'',zoom:'',email:'',ad:'',view:'boot',mode:'in',err:'',user:null,me:null,sec:'ozet',sel:null,modal:null,q:'',pf:'',pm:'',pd:0,om:'',th:'',payf:'',dirty:false,busy:false};
 var alogs=[],wlogs=[],cks=[],mealsP={},club={},gymCode='',logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
 var lib=['Isınma','Dumbbell bench press','Incline press','Chest fly makinesi','Omuz press','Lateral raise','Lat pulldown','Barbell row','Seated cable row','Face pull','Squat','Leg press','Romanian deadlift','Leg curl','Biceps curl','Triceps pushdown','Plank'];
+HF_EX.forEach(function(e){if(e.id!=='warm'&&lib.indexOf(e.ad)<0)lib.push(e.ad)});
 var tpl=[{n:'Gün 1 Göğüs/Omuz',ex:[['Isınma',1,15,30],['Dumbbell bench press',4,12,30],['Chest fly makinesi',4,12,30],['Omuz press',4,10,45]]},{n:'Gün 2 Sırt',ex:[['Lat pulldown',4,12,30],['Barbell row',4,10,45],['Face pull',3,15,30]]},{n:'Gün 3 Bacak',ex:[['Squat',4,10,60],['Leg press',4,12,45],['Leg curl',3,15,30]]}];
 
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
@@ -2544,8 +2732,8 @@ function ms(id){return meas[id]||[]}
 function sel(list,cur,attr){return '<select class="in" '+attr+'>'+list.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(cur)?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'}
 var toastT;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
 
-var NAV=[['ozet','Özet','ozet',0],['uyeler','Üyeler','uye',0],['program','Program kartları','prog',0],['olcum','Ölçümler','olc',0],['fotolar','Gelişim fotoğrafları','cam',0],['takip','Su ve kalori','drop',0],['antrenman','Antrenman günlükleri','ant',0],['beslenme','Beslenme listeleri','bes',0],['yoklama','Yoklama','yok',0],['dersler','Ders takvimi','ders',0],['mesaj','Mesajlar','mesaj',0],['duyuru','Duyurular','duyuru',0],['paketler','Paketler','paket',1],['odemeler','Ödemeler','ode',1],['ekip','Ekip','ekip',1],['kulup','Kulüp bilgileri','kulup',1]];
-var TITLE={ozet:'Özet',uyeler:'Üyeler',program:'Program kartları',olcum:'Ölçümler',fotolar:'Gelişim fotoğrafları',takip:'Su ve kalori',antrenman:'Antrenman günlükleri',beslenme:'Beslenme listeleri',yoklama:'Yoklama',kulup:'Kulüp bilgileri',dersler:'Ders takvimi',mesaj:'Mesajlar',duyuru:'Duyurular',paketler:'Paketler',odemeler:'Ödemeler',ekip:'Ekip'};
+var NAV=[['ozet','Özet','ozet',0],['uyeler','Üyeler','uye',0],['program','Program kartları','prog',0],['olcum','Ölçümler','olc',0],['fotolar','Gelişim fotoğrafları','cam',0],['takip','Su ve kalori','drop',0],['antrenman','Antrenman günlükleri','ant',0],['beslenme','Beslenme listeleri','bes',0],['sablon','Hazır programlar','prog',0],['rehber','Egzersiz rehberi','ant',0],['yoklama','Yoklama','yok',0],['dersler','Ders takvimi','ders',0],['mesaj','Mesajlar','mesaj',0],['duyuru','Duyurular','duyuru',0],['paketler','Paketler','paket',1],['odemeler','Ödemeler','ode',1],['ekip','Ekip','ekip',1],['kulup','Kulüp bilgileri','kulup',1]];
+var TITLE={ozet:'Özet',uyeler:'Üyeler',program:'Program kartları',olcum:'Ölçümler',fotolar:'Gelişim fotoğrafları',takip:'Su ve kalori',antrenman:'Antrenman günlükleri',beslenme:'Beslenme listeleri',sablon:'Hazır programlar',rehber:'Egzersiz rehberi',yoklama:'Yoklama',kulup:'Kulüp bilgileri',dersler:'Ders takvimi',mesaj:'Mesajlar',duyuru:'Duyurular',paketler:'Paketler',odemeler:'Ödemeler',ekip:'Ekip'};
 function unread(){return threads.filter(function(t){return t.un&&vis().some(function(m){return m.id===t.mid})}).length}
 
 /* ---------- bölümler ---------- */
@@ -2647,6 +2835,28 @@ function sYoklama(){
  return h;
 }
 function meal(id){if(!mealsP[id])mealsP[id]=[];return mealsP[id]}
+function exCard(e,full){
+ return '<div class="card"><div class="tools" style="margin:0 0 6px"><b style="font-size:16px">'+esc(e.ad)+'</b><span class="pill n">'+esc(e.kas)+'</span></div><small style="color:var(--muted)">Ekipman: '+esc(e.ekip)+'</small>'+(e.poz?'<div class="hfig">'+hfFig(e.poz)+'</div>':'')+'<ol class="hst">'+e.ad1.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(e.ip.length?'<div class="hip">İpucu: '+e.ip.map(esc).join(' ')+'</div>':'')+'</div>';
+}
+function sRehber(){
+ var q=hfNrm(S.rq||''),l=HF_EX.filter(function(e){return e.id!=='warm'&&(!q||hfNrm(e.ad+' '+e.kas+' '+e.al.join(' ')).indexOf(q)>=0)});
+ return '<div class="tools"><input class="in" id="rq" placeholder="Egzersiz veya kas grubu ara" value="'+esc(S.rq||'')+'" style="flex:1;min-width:200px"></div><p style="color:var(--muted);margin:0 0 14px">Üyeler program kartındaki hareketin yanındaki oka basınca aynı şemayı görür.</p><div class="tg" id="rl">'+(l.length?l.map(function(e){return exCard(e)}).join(''):'<div class="empty">Bulunamadı.</div>')+'</div>';
+}
+function sSablon(){
+ var v=vis(),tab=S.st||'spor',h='<div class="tabs"><button class="'+(tab==='spor'?'on':'')+'" data-a="stab" data-v="spor">Spor programları</button><button class="'+(tab==='bes'?'on':'')+'" data-a="stab" data-v="bes">Beslenme programları</button></div>';
+ if(!v.length)return h+'<div class="empty">Önce üye ekle. Şablonu üyeye uygulayabilmek için üye gerekir.</div>';
+ h+='<div class="tools"><span style="color:var(--muted)">Uygulanacak üye:</span>'+mpick('tm')+'<span style="color:var(--muted)">Şablon, üyenin editörüne yüklenir. Kontrol edip Kaydet ve üyeye gönder demen gerekir.</span></div>';
+ if(tab==='spor'){
+  h+='<div class="tg">'+HF_TW.map(function(w,i){return '<div class="card"><div class="tools" style="margin:0 0 6px"><b style="font-size:16px">'+esc(w.ad)+'</b></div><div style="margin-bottom:8px"><span class="pill">'+esc(w.sev)+'</span> <span class="pill n">Haftada '+w.gun+' gün</span> <span class="pill n">'+esc(w.sure)+'</span></div><p style="color:var(--muted);margin:0 0 10px">'+esc(w.ac)+'</p>'+
+   '<details><summary>Günleri ve hareketleri göster</summary>'+w.days.map(function(d){return '<div class="hday"><b>'+esc(d.n)+'</b>'+d.ex.map(function(e){return '<div class="hex"><a href="#" data-a="ghow" data-n="'+esc(e[0])+'">'+esc(e[0])+'</a><span>'+e[1]+' × '+e[2]+'</span><span>'+e[3]+' sn</span></div>'}).join('')+'</div>'}).join('')+'</details>'+
+   '<div class="tools" style="margin:12px 0 0"><button class="b" data-a="applyw" data-i="'+i+'">Üyeye uygula</button></div></div>'}).join('')+'</div>';
+ }else{
+  h+='<div class="tg">'+HF_TM.map(function(m,i){return '<div class="card"><div class="tools" style="margin:0 0 6px"><b style="font-size:16px">'+esc(m.ad)+'</b></div><div style="margin-bottom:8px"><span class="pill">'+esc(m.hedef)+'</span> <span class="pill n">'+m.kcal+' kcal</span></div><p style="color:var(--muted);margin:0 0 6px">'+esc(m.ac)+'</p><p style="margin:0 0 10px;font-size:13px">'+esc(m.mak)+'</p>'+
+   '<details><summary>Öğünleri göster</summary>'+m.plan.filter(function(x){return x.kal>0}).map(function(x){return '<div class="hday"><b>'+esc(x.ad)+' · '+esc(x.saat)+' · '+x.kal+' kcal</b><div>'+esc(x.icerik)+'</div></div>'}).join('')+'</details>'+
+   '<div class="tools" style="margin:12px 0 0"><button class="b" data-a="applym" data-i="'+i+'">Üyeye uygula</button></div></div>'}).join('')+'</div>';
+ }
+ return h;
+}
 function sBeslenme(){
  var v=vis();if(!v.length)return '<div class="empty">Henüz üye yok.</div>';
  var m=mem(S.bm)||v[0],p=meal(m.id),tot=p.reduce(function(s2,x){return s2+(+x.kal||0)},0);
@@ -2696,7 +2906,7 @@ function sEkip(){
  return '<form class="card" data-f="addtr" style="margin-bottom:14px"><h3>Üyeyi ekibe al</h3><div class="f"><div><label class="lab" for="en">Üye</label><select class="in" id="en" name="id">'+members.map(function(m){return '<option value="'+m.id+'">'+esc(m.ad)+'</option>'}).join('')+'</select></div><div><label class="lab" for="eu">Uzmanlık</label><input class="in" id="eu" name="uz" required></div><div><label class="lab" for="er">Yetki</label><select class="in" id="er" name="rol"><option value="trainer">Antrenör</option><option value="admin">Yönetici</option></select></div><div><button class="b" style="width:100%">Ekibe al</button></div></div></form>'+
  '<div class="tw"><table><thead><tr><th>Ad soyad</th><th>E-posta</th><th>Uzmanlık</th><th>Yetki</th><th>Üye sayısı</th><th></th></tr></thead><tbody>'+staff.map(function(t){return '<tr><td><b>'+esc(t.ad)+'</b></td><td>'+esc(t.email)+'</td><td>'+esc(t.uz||'—')+'</td><td><span class="pill'+(t.rol==='admin'?'':' n')+'">'+(t.rol==='admin'?'Yönetici':'Antrenör')+'</span></td><td>'+members.filter(function(m){return m.antId===t.id}).length+'</td><td>'+(t.id===S.me.id?'':'<button class="d sm" data-a="deltr" data-id="'+t.id+'">Ekipten çıkar</button>')+'</td></tr>'}).join('')+'</tbody></table></div><p style="color:var(--muted);font-size:13px;margin-top:10px">Ekibe almak için kişinin önce uygulamadan kayıt olması gerekir. Yönetici her şeyi görür. Antrenör yalnızca kendi üyelerini ve derslerini görür.</p>';
 }
-var SECS={antrenman:sAntrenman,beslenme:sBeslenme,yoklama:sYoklama,kulup:sKulup,takip:sTakip,fotolar:sFotolar,ozet:sOzet,uyeler:sUyeler,program:sProgram,olcum:sOlcum,dersler:sDersler,mesaj:sMesaj,duyuru:sDuyuru,paketler:sPaketler,odemeler:sOdemeler,ekip:sEkip};
+var SECS={sablon:sSablon,rehber:sRehber,antrenman:sAntrenman,beslenme:sBeslenme,yoklama:sYoklama,kulup:sKulup,takip:sTakip,fotolar:sFotolar,ozet:sOzet,uyeler:sUyeler,program:sProgram,olcum:sOlcum,dersler:sDersler,mesaj:sMesaj,duyuru:sDuyuru,paketler:sPaketler,odemeler:sOdemeler,ekip:sEkip};
 
 /* ---------- çerçeve ---------- */
 function drawer(){
@@ -2761,6 +2971,10 @@ document.addEventListener('click',function(e){
  else if(a==='zoom'){S.zoom=el.dataset.u;render()}
  else if(a==='unzoom'){S.zoom='';render()}
  else if(a==='nav')go(el.dataset.s);
+ else if(a==='stab'){S.st=el.dataset.v;render()}
+ else if(a==='ghow'){e.preventDefault();var gx=hfFind(el.dataset.n);S.rq=gx?gx.ad:'';go('rehber')}
+ else if(a==='applyw'){var tw=HF_TW[+el.dataset.i];if(!S.tm){toast('Üye seç');return}progs[S.tm]=hfClone(tw.days);S.pm=S.tm;S.pd=0;S.dirty=true;go('program');toast('Program yüklendi. Kontrol et ve Kaydet ve üyeye gönder')}
+ else if(a==='applym'){var tm=HF_TM[+el.dataset.i];if(!S.tm){toast('Üye seç');return}mealsP[S.tm]=hfClone(tm.plan);S.bm=S.tm;S.dirty=true;go('beslenme');toast('Liste yüklendi. Kontrol et ve Kaydet ve üyeye gönder')}
  else if(a==='open'){S.sel=id;render()}
  else if(a==='addm'){S.modal='addm';render()}
  else if(a==='gprog'){S.pm=id;S.pd=0;go('program')}
@@ -2790,6 +3004,7 @@ document.addEventListener('change',function(e){
  else if(c==='om'){S.om=el.value;render()}
  else if(c==='fm'){S.fm=el.value;render()}
  else if(c==='bm'){S.bm=el.value;S.dirty=false;render()}
+ else if(c==='tm'){S.tm=el.value;render()}
  else if(c==='meal'){var ml=meal(S.bm)[i];if(ml){var kk=el.dataset.k;ml[kk]=kk==='kal'?Math.max(0,parseInt(el.value,10)||0):el.value;S.dirty=true}}
  else if(c==='payf'){S.payf=el.value;render()}
  else if(c==='dayname'){prog(S.pm)[S.pd].n=el.value.trim()||'Gün';S.dirty=true;render()}
@@ -2799,6 +3014,7 @@ document.addEventListener('change',function(e){
  else if(el.id==='yp'){var o=el.options[el.selectedIndex];document.getElementById('yt').value=o.dataset.f||''}
 });
 document.addEventListener('input',function(e){
+ if(e.target.id==='rq'){S.rq=e.target.value;var q2=hfNrm(S.rq),l2=HF_EX.filter(function(x){return x.id!=='warm'&&(!q2||hfNrm(x.ad+' '+x.kas+' '+x.al.join(' ')).indexOf(q2)>=0)});document.getElementById('rl').innerHTML=l2.length?l2.map(function(x){return exCard(x)}).join(''):'<div class="empty">Bulunamadı.</div>'}
  if(e.target.id==='q'){S.q=e.target.value;document.getElementById('mt').innerHTML=rowsM()}
  if(e.target.id==='at'||e.target.id==='ab'){var t=document.getElementById('at'),b=document.getElementById('ab');document.getElementById('pvt').textContent=t.value||'Başlık burada görünür';document.getElementById('pvb').textContent=b.value||'Mesaj metni burada görünür.'}
 });

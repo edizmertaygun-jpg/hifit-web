@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes spBar{to{transform:translateX(0)}}
 </style>
 <script>
-var BUNDLED_V=1796668244,NATIVE_L=4;
+var BUNDLED_V=1796668500,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1056,6 +1056,9 @@ function foodList(){
  if(q0.length>=2&&!(state.fweb&&state.fweb.q===state.fq))h+='<div class="quick" style="margin-top:10px"><button data-a="fweb">İnternette ara</button></div>';
  return h+'<div class="quick" style="margin-top:10px"><button data-a="fcust">Kendi yemeğini ekle</button></div>';
 }
+function fStart(i){state.fsel=i;var f=FOODS[i];state.fu=/adet|dilim|yumurta|boy|tane|kaşık/i.test(f[6])?'a':'g';state.fg=state.fu==='a'?'1':String(f[5])}
+function fUnit(f){var u=String(f[6]||'').replace(/^[\d.,\/½¼¾\s]+/,'').replace(/\s*\(.*$/,'').trim();return u&&!/^\d/.test(u)?u:'porsiyon'}
+function fGram(f){var v=num(state.fg)||0;return state.fu==='a'?Math.round(v*f[5]*10)/10:v}
 function foodCalc(f,g){var k=f[1]*g/100;return {kcal:Math.round(k),p:f[2]*g/100,k:f[3]*g/100,y:f[4]*g/100}}
 
 function mtargets(g){var b=goals().kal+burned(g),w=wkg(),p=Math.min(1.8*w,.4*b/4),y=.25*b/9,k=Math.max(0,(b-4*p-9*y)/4);return {b:b,p:Math.round(p),k:Math.round(k),y:Math.round(y)}}
@@ -1074,9 +1077,10 @@ function vFood(){
   return h;
  }
  if(state.fsel!=null&&FOODS[state.fsel]){
-  var f=FOODS[state.fsel],g=num(state.fg)||f[5],c=foodCalc(f,g);
+  var f=FOODS[state.fsel],g=fGram(f)||f[5],c=foodCalc(f,g),un=fUnit(f);
   h+='<div class="card"><div class="trk"><b>'+esc(f[0])+'</b><button class="lnk2" data-a="fback">Geri</button></div><p class="hint" style="margin:4px 0 10px">100 g: '+f[1]+' kcal · P '+f[2]+' · K '+f[3]+' · Y '+f[4]+'</p>'+
-   '<div class="quick"><button data-a="fport">'+esc(f[6])+' ('+f[5]+' g)</button><input id="fg" inputmode="decimal" value="'+esc(String(g))+'" aria-label="Gram"><button style="flex:0 0 auto" disabled>gram</button></div>'+
+   '<div class="seg" style="margin-bottom:10px"><button class="'+(state.fu==='a'?'on':'')+'" data-a="funit" data-u="a">'+(un==='adet'?'Adet':'Adet ('+esc(un)+')')+'</button><button class="'+(state.fu!=='a'?'on':'')+'" data-a="funit" data-u="g">Gram</button></div>'+
+   '<div class="quick"><button data-a="fport">'+esc(f[6])+' ('+f[5]+' g)</button><input id="fg" inputmode="decimal" value="'+esc(String(state.fg))+'" aria-label="'+(state.fu==='a'?'Adet':'Gram')+'"><button style="flex:0 0 auto" disabled>'+(state.fu==='a'?esc(un):'gram')+'</button></div>'+(state.fu==='a'?'<p class="hint" style="margin:6px 0 0">1 '+esc(un)+' ≈ '+f[5]+' g · <span id="fgi">= '+fm(g)+' g</span></p>':'')+
    '<div class="resg"><div><small>Kalori</small><b id="fk">'+c.kcal+'</b><i>kcal</i></div><div><small>Protein / Karb. / Yağ</small><b id="fm" style="font-size:16px">'+fm(c.p.toFixed(0))+' / '+fm(c.k.toFixed(0))+' / '+fm(c.y.toFixed(0))+'</b><i>gram</i></div></div><button class="btn" data-a="faddf">Günlüğe ekle</button></div>';
  }else{
   h+='<div class="quick" style="margin-bottom:10px"><button data-a="fscan">Barkod tara</button></div><input id="fs" class="fsr" placeholder="Yemek ara (pilav, elma, tavuk…)" value="'+esc(state.fq||'')+'" aria-label="Yemek ara" autocomplete="off"><p class="hint">Değerler yaklaşık ortalamalardır. Pişirme ve porsiyona göre değişir.</p><div id="fl">'+foodList()+'</div>';
@@ -1439,17 +1443,18 @@ document.addEventListener('click',function(e){
  else if(a==='docalc'){var c1=readCalc();c1.res=bodyCalc(c1);render()}
  else if(a==='savecalc'){var c2=readCalc(),r2=bodyCalc(c2);if(r2.err){toast(r2.err);return}act(async function(){var r=await sb.from('profiles').update({cinsiyet:c2.g,yas:Math.round(c2.yas),boy:Math.round(c2.boy),kilo:c2.kilo,boyun:c2.boyun,bel:c2.bel,kalca:c2.g==='K'?c2.kalca:null}).eq('id',state.me.id).select();if(r.error)throw r.error;var m=await sb.from('measurements').insert({member_id:state.me.id,tarih:todayS(),kilo:c2.kilo,yag:+r2.bf.toFixed(1),kas:+r2.kas.toFixed(1)});if(m.error)throw m.error},'Ölçümlerine kaydedildi')}
  else if(a==='calgoal'){var r3=bodyCalc(readCalc());if(r3.err){toast(r3.err);return}act(async function(){var r=await sb.from('profiles').update({kal_hedef:Math.round(r3.tdee/10)*10}).eq('id',state.me.id).select();if(r.error)throw r.error},'Kalori hedefin güncellendi')}
- else if(a==='fpick'){state.fsel=+el.dataset.i;state.fg=String(FOODS[state.fsel][5]);render()}
+ else if(a==='fpick'){fStart(+el.dataset.i);render()}
  else if(a==='stepson'){stepsSync(true).then(function(){render()})}
  else if(a==='fweb'){var qq=state.fq;toast('İnternette aranıyor…');offSearch(qq).then(function(l){if(l===null){toast('İnternete bağlanılamadı');return}state.fweb={q:qq,l:l};var fl=$('#fl');if(fl)fl.innerHTML=foodList()})}
- else if(a==='fwpick'){var wf=state.fweb&&state.fweb.l[+el.dataset.i];if(wf){FOODS.push(wf);state.fsel=FOODS.length-1;state.fg=String(wf[5]);render()}}
+ else if(a==='fwpick'){var wf=state.fweb&&state.fweb.l[+el.dataset.i];if(wf){FOODS.push(wf);fStart(FOODS.length-1);render()}}
  else if(a==='fcust'){state.fcust=true;render()}
  else if(a==='fcback'){state.fcust=false;render()}
- else if(a==='fcsave'){var nm=($('#cn').value||'').trim(),k1=num($('#cc1').value),pp=num($('#cp').value)||0,kk=num($('#ck1').value)||0,yy=num($('#cy1').value)||0,gg2=num($('#cg').value)||100;if(!nm||!(k1>=0)||$('#cc1').value===''){toast('Ad ve kaloriyi yaz');return}var nf=[nm,Math.round(k1),pp,kk,yy,gg2,'1 porsiyon'];FOODS.push(nf);MYF.push(nf);try{localStorage.setItem('hifit_myfoods',JSON.stringify(MYF))}catch(e){}state.fcust=false;state.fcu=null;state.fsel=FOODS.length-1;state.fg=String(gg2);render()}
+ else if(a==='fcsave'){var nm=($('#cn').value||'').trim(),k1=num($('#cc1').value),pp=num($('#cp').value)||0,kk=num($('#ck1').value)||0,yy=num($('#cy1').value)||0,gg2=num($('#cg').value)||100;if(!nm||!(k1>=0)||$('#cc1').value===''){toast('Ad ve kaloriyi yaz');return}var nf=[nm,Math.round(k1),pp,kk,yy,gg2,'1 porsiyon'];FOODS.push(nf);MYF.push(nf);try{localStorage.setItem('hifit_myfoods',JSON.stringify(MYF))}catch(e){}state.fcust=false;state.fcu=null;fStart(FOODS.length-1);render()}
  else if(a==='fback'){state.fsel=null;render()}
- else if(a==='fscan'){openScan('Barkod tara',async function(code){toast('Ürün aranıyor…');var f=await offLookup(code);if(!f){toast('Ürün bulunamadı. Yemeği listeden seç');return}FOODS.push(f);state.fsel=FOODS.length-1;state.fg=String(f[5]);render()})}
- else if(a==='fport'){state.fg=String(FOODS[state.fsel][5]);render()}
- else if(a==='faddf'){var ff=FOODS[state.fsel],gg=num($('#fg').value);if(!(gg>0&&gg<=5000)){toast('Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:todayS(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
+ else if(a==='fscan'){openScan('Barkod tara',async function(code){toast('Ürün aranıyor…');var f=await offLookup(code);if(!f){toast('Ürün bulunamadı. Yemeği listeden seç');return}FOODS.push(f);fStart(FOODS.length-1);render()})}
+ else if(a==='fport'){state.fg=state.fu==='a'?'1':String(FOODS[state.fsel][5]);render()}
+ else if(a==='funit'){var fo=FOODS[state.fsel],nu=el.dataset.u;if(nu!==state.fu){var gm=fGram(fo);state.fu=nu;state.fg=nu==='a'?String(Math.round(gm/fo[5]*2)/2||1):String(Math.round(gm));render()}}
+ else if(a==='faddf'){var ff=FOODS[state.fsel];state.fg=$('#fg').value;var gg=fGram(ff);if(!(gg>0&&gg<=5000)){toast(state.fu==='a'?'Adet değerini kontrol et':'Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:todayS(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
  else if(a==='fdel'){var fx=D.fl.filter(function(x){return String(x.id)===String(id)})[0];if(fx)addLog('kalori',-fx.kcal,async function(){var r=await sb.from('food_logs').delete().eq('id',id);if(r.error)throw r.error})}
  else if(a==='addsport'){var sx=state.sp||{i:0,d:''},sd=num($('#sd').value),sa=+$('#sa').value;if(!(sd>0&&sd<=1440)){toast('Süreyi dakika olarak gir');return}state.sp={i:sa,d:''};act(async function(){var r=await sb.from('activity_logs').insert({member_id:state.me.id,gun:todayS(),tur:ACTS[sa][0],dakika:Math.round(sd),kcal:Math.round(ACTS[sa][1]*wkg()*sd/60)}).select();if(r.error)throw r.error},'Spor eklendi')}
  else if(a==='sdel'){act(async function(){var r=await sb.from('activity_logs').delete().eq('id',id);if(r.error)throw r.error},'Silindi')}
@@ -1506,7 +1511,7 @@ document.addEventListener('change',function(e){
  },'Fotoğrafın güncellendi');
 });
 document.addEventListener('input',function(e){if(e.target.id==='mi')state.draft=e.target.value;if(e.target.id==='fs'){state.fq=e.target.value;var fl=$('#fl');if(fl)fl.innerHTML=foodList()}
- if(e.target.id==='fg'){state.fg=e.target.value;var ff2=FOODS[state.fsel];if(ff2){var c3=foodCalc(ff2,num(e.target.value)||0);$('#fk').textContent=c3.kcal;$('#fm').textContent=fm(c3.p.toFixed(0))+' / '+fm(c3.k.toFixed(0))+' / '+fm(c3.y.toFixed(0))}}
+ if(e.target.id==='fg'){state.fg=e.target.value;var ff2=FOODS[state.fsel];if(ff2){var c3=foodCalc(ff2,fGram(ff2));var gi=$('#fgi');if(gi)gi.textContent=state.fu==='a'?'= '+fm(fGram(ff2))+' g':'';$('#fk').textContent=c3.kcal;$('#fm').textContent=fm(c3.p.toFixed(0))+' / '+fm(c3.k.toFixed(0))+' / '+fm(c3.y.toFixed(0))}}
  if(e.target.id==='sd'){state.sp=state.sp||{i:0,d:''};state.sp.d=e.target.value;$('#sk').textContent=sportKcal(state.sp)}
  var wf={we:'e',wk:'k',wr:'r'}[e.target.id];if(wf){state.wf=state.wf||{};state.wf[wf]=e.target.value}});
 document.addEventListener('change',async function(e){

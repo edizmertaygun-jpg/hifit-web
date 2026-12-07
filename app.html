@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes spBar{to{transform:translateX(0)}}
 </style>
 <script>
-var BUNDLED_V=1796678086,NATIVE_L=4;
+var BUNDLED_V=1796678268,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -209,6 +209,7 @@ svg{display:block}
 .trkc{width:100%;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;text-align:left}
 .trkc>svg{width:30px;height:30px;color:var(--accent);flex:none}.trkc>div{flex:1;min-width:0}.trkc b{font-weight:600;display:block;margin-bottom:6px}
 .wp,.wp0{flex:none;width:28px;height:28px}.wp{border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;font-family:inherit}.wp:active{background:var(--accent);color:var(--ink)}
+.trkc2{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;cursor:pointer}.trkc2 .tt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.trkc2 .tt>div{background:var(--bg);border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center}.trkc2 b{font-size:13px;font-weight:600;margin-top:6px}.trkc2 small{font-size:11px;color:var(--muted);margin-bottom:8px}.trkc2 .wp0{display:block}.wp2{background:var(--text);border-color:var(--text);color:var(--bg)}
 .ln{display:flex;align-items:center;gap:8px;margin-top:4px}.ln span{width:46px;font-size:12px;color:var(--muted)}.ln small{font-size:12px;color:var(--muted);min-width:78px;text-align:right}
 .bar{flex:1;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}.bar.big{height:10px;border-radius:5px;margin:10px 0 12px}
 .trk{display:flex;justify-content:space-between;align-items:baseline}.trk span{color:var(--accent);font-weight:600}
@@ -1178,7 +1179,9 @@ function lastSu(){try{return +localStorage.getItem('hifit_lastsu')||0}catch(e){r
 function lastSuSet(t){try{localStorage.setItem('hifit_lastsu',String(t))}catch(e){}}
 function trkCard(){
  var g=goals(),l=logOf(todayS());
- return '<div class="trkc" data-go="track" role="button" tabindex="0">'+ic('drop')+'<div><b>Su ve Kalori</b><div class="ln"><span>Su</span><div class="bar"><i style="width:'+pct(l.su_ml,g.su)+'%"></i></div><small>'+l.su_ml+'/'+g.su+' ml</small><button class="wp" data-a="water" data-n="250" aria-label="250 ml su ekle">+</button></div><div class="ln"><span>Kalori</span><div class="bar"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div><small>'+l.kalori+'/'+g.kal+'</small><i class="wp0"></i></div></div></div>';
+ function rg(v,h,col,txt){var pc=Math.min(100,Math.round(v*100/(h||1)));return '<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(pc*2.388).toFixed(1)+' 239" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="'+(txt.length>4?16:18)+'" font-weight="600" fill="var(--text)">'+txt+'</text></svg>'}
+ var sl=fm((l.su_ml/1000).toFixed(1).replace(/\.0$/,''))+' L';
+ return '<div class="trkc2" data-go="track" role="button" tabindex="0" aria-label="Su ve kalori"><div class="tt"><div>'+rg(l.su_ml,g.su,'var(--text)',sl)+'<b>Su</b><small>hedef '+fm((g.su/1000).toFixed(1).replace(/\.0$/,''))+' L</small><button class="wp wp2" data-a="water" data-n="250" aria-label="250 ml su ekle">+</button></div><div>'+rg(l.kalori,g.kal,'var(--muted)',String(l.kalori))+'<b>Kalori</b><small>hedef '+g.kal+' kcal</small><span class="wp0"></span></div></div></div>';
 }
 function vSettings(){
  var r=remGet(),h='';

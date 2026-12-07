@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796651032,NATIVE_L=4;
+var BUNDLED_V=1796651212,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -502,22 +502,22 @@ function phOf(ay,v){return D.photos.filter(function(x){return x.ay===ay&&x.gorun
 function phUrl(ay,v){var x=phOf(ay,v);return x&&D.purl[x.path]?D.purl[x.path]:''}
 function slotH(ay,v,edit){
  var u=phUrl(ay,v),h='<div class="phc">';
- h+=u?'<button class="ph f" style="background-image:url(\''+esc(u)+'\')" data-a="zoom" data-u="'+esc(u)+'" aria-label="'+v+' fotoğrafı büyüt"></button>':(edit?'<button class="ph" data-a="pickp" data-v="'+v+'" aria-label="'+v+' fotoğrafı ekle">+</button>':'<div class="ph"></div>');
- h+='<small>'+v+'</small>'+(edit&&u?'<button class="lnk2" data-a="pickp" data-v="'+v+'">Değiştir</button>':'')+'</div>';
+ h+=u?'<button class="ph f" style="background-image:url(\''+esc(u)+'\')" data-a="zoom" data-u="'+esc(u)+'" aria-label="'+v+' fotoğrafı büyüt"></button>':(edit?'<button class="ph" data-a="pickp" data-ay="'+ay+'" data-v="'+v+'" aria-label="'+v+' fotoğrafı ekle">+</button>':'<div class="ph"></div>');
+ h+='<small>'+v+'</small>'+(edit&&u?'<button class="lnk2" data-a="pickp" data-ay="'+ay+'" data-v="'+v+'">Değiştir</button> <button class="lnk2" style="color:#ff6b6b" data-a="delp" data-ay="'+ay+'" data-v="'+v+'">Sil</button>':'')+'</div>';
  return h;
 }
 function vPhotos(){
  var now=ayNow(),ays={};D.photos.forEach(function(x){ays[x.ay]=1});ays[now]=1;
  var list=Object.keys(ays).sort().reverse();
  var h='<input type="file" id="pp" accept="image/jpeg,image/png,image/webp" hidden>';
- h+='<p class="hint">Her ay aynı ışıkta, aynı yerde, ön, yan ve arkadan birer fotoğraf çek. Fotoğrafları yalnızca sen ve antrenörün görür.</p>';
+ h+='<p class="hint">Her ay aynı ışıkta, aynı yerde, ön, yan ve arkadan birer fotoğraf çek. Yanlış fotoğraf yüklediysen altındaki Değiştir ya da Sil seçeneğini kullan. Fotoğrafları yalnızca sen ve antrenörün görür.</p>';
  h+='<div class="card"><b style="font-weight:600">'+ayLabel(now)+(list.length===1?' · başlangıç':'')+'</b><div class="phg" style="margin-top:12px">'+VW.map(function(v){return slotH(now,v,true)}).join('')+'</div></div>';
  var withFront=Object.keys(ays).filter(function(a){return phUrl(a,'Ön')}).sort();
  if(withFront.length>=2){var f=withFront[0],l=withFront[withFront.length-1];
   h+='<div class="card"><b style="font-weight:600">Karşılaştırma</b><div class="cmp" style="margin-top:12px"><div><button class="ph f" style="background-image:url(\''+esc(phUrl(f,'Ön'))+'\')" data-a="zoom" data-u="'+esc(phUrl(f,'Ön'))+'" aria-label="Başlangıç fotoğrafı"></button><small>Başlangıç · '+ayLabel(f)+'</small></div><div><button class="ph f" style="background-image:url(\''+esc(phUrl(l,'Ön'))+'\')" data-a="zoom" data-u="'+esc(phUrl(l,'Ön'))+'" aria-label="Son fotoğraf"></button><small>Şimdi · '+ayLabel(l)+'</small></div></div></div>';
  }else h+='<p class="hint">İkinci ayın ön fotoğrafını ekleyince başlangıç ile şimdiki hâlin yan yana görünür.</p>';
  var past=list.filter(function(a){return a!==now});
- if(past.length)h+='<div class="sec"><h3>Önceki aylar</h3></div>'+past.map(function(a){return '<div class="card"><b style="font-weight:600">'+ayLabel(a)+'</b><div class="phg" style="margin-top:12px">'+VW.map(function(v){return slotH(a,v,false)}).join('')+'</div></div>'}).join('');
+ if(past.length)h+='<div class="sec"><h3>Önceki aylar</h3></div>'+past.map(function(a){return '<div class="card"><b style="font-weight:600">'+ayLabel(a)+'</b><div class="phg" style="margin-top:12px">'+VW.map(function(v){return slotH(a,v,true)}).join('')+'</div></div>'}).join('');
  return h;
 }
 /* ---------- canlı güncelleme ---------- */
@@ -979,7 +979,8 @@ document.addEventListener('click',function(e){
  else if(a==='rem'){var rr=remGet();rr[el.dataset.k]=!rr[el.dataset.k];remSet(rr);render();schedRem(true);toast(rr[el.dataset.k]?'Hatırlatma açıldı':'Hatırlatma kapatıldı')}
  else if(a==='zoom'){state.zoom=el.dataset.u;render()}
  else if(a==='unzoom'){state.zoom='';render()}
- else if(a==='pickp'){state.pv=el.dataset.v;$('#pp').click()}
+ else if(a==='pickp'){state.pv=el.dataset.v;state.pay=el.dataset.ay||ayNow();$('#pp').click()}
+ else if(a==='delp'){var dv=el.dataset.v,day=el.dataset.ay,dx=phOf(day,dv);if(!dx)return;if(!window.confirm(ayLabel(day)+' '+dv+' fotoğrafı silinsin mi?'))return;act(async function(){var r1=await sb.storage.from('progress').remove([dx.path]);if(r1.error)throw r1.error;var r2=await sb.from('progress_photos').delete().eq('member_id',state.me.id).eq('ay',day).eq('gorunum',dv);if(r2.error)throw r2.error},dv+' fotoğrafı silindi')}
  else if(a==='pickphoto'){$('#pf').click()}
  else if(a==='theme'){state.light=!state.light;document.getElementById('app').classList.toggle('light',state.light);render()}
  else if(a==='saveprofile'){
@@ -993,7 +994,7 @@ document.addEventListener('change',function(e){
  if(e.target.id==='sa'){state.sp=state.sp||{i:0,d:''};state.sp.i=+e.target.value;$('#sk').textContent=sportKcal(state.sp);return}
  if(e.target.id==='we'){var l0=lastOf(e.target.value.trim());state.wf=state.wf||{};state.wf.e=e.target.value.trim();if(l0){state.wf.k=String(+l0.kg);state.wf.r=String(l0.tekrar);$('#wk').value=state.wf.k;$('#wr').value=state.wf.r}return}
  if(e.target.id==='pp'&&e.target.files&&e.target.files[0]){
-  var f2=e.target.files[0],v=state.pv,ay=ayNow();toast('Fotoğraf yükleniyor…');
+  var f2=e.target.files[0],v=state.pv,ay=state.pay||ayNow();toast('Fotoğraf yükleniyor…');
   act(async function(){
    var blob=await resizeImg(f2,true),path=state.me.id+'/'+ay+'-'+({'Ön':'on','Yan':'yan','Arka':'arka'}[v]||'x')+'.jpg';
    var u=await sb.storage.from('progress').upload(path,blob,{upsert:true,contentType:'image/jpeg'});if(u.error)throw u.error;

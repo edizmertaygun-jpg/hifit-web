@@ -205,13 +205,13 @@ function ago(t){var m=Math.round((Date.now()-new Date(t).getTime())/60000);if(m<
 
 /* ---------- veri ---------- */
 var S={fm:'',zoom:'',email:'',ad:'',view:'boot',mode:'in',err:'',user:null,me:null,sec:'ozet',sel:null,modal:null,q:'',pf:'',pm:'',pd:0,om:'',th:'',payf:'',dirty:false,busy:false};
-var wlogs=[],cks=[],mealsP={},club={},gymCode='',logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
+var alogs=[],wlogs=[],cks=[],mealsP={},club={},gymCode='',logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
 var lib=['Isınma','Dumbbell bench press','Incline press','Chest fly makinesi','Omuz press','Lateral raise','Lat pulldown','Barbell row','Seated cable row','Face pull','Squat','Leg press','Romanian deadlift','Leg curl','Biceps curl','Triceps pushdown','Plank'];
 var tpl=[{n:'Gün 1 Göğüs/Omuz',ex:[['Isınma',1,15,30],['Dumbbell bench press',4,12,30],['Chest fly makinesi',4,12,30],['Omuz press',4,10,45]]},{n:'Gün 2 Sırt',ex:[['Lat pulldown',4,12,30],['Barbell row',4,10,45],['Face pull',3,15,30]]},{n:'Gün 3 Bacak',ex:[['Squat',4,10,60],['Leg press',4,12,45],['Leg curl',3,15,30]]}];
 
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
 async function loadAll(){
- var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('club_info').catch(function(){return []})]);
+ var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('club_info').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []})]);
  var pr=a[0];
  var name={};pr.forEach(function(p){name[p.id]=p.ad||p.email});
  staff=pr.filter(function(p){return p.rol!=='member'}).map(function(p){return {id:p.id,ad:p.ad||p.email,uz:p.uzmanlik||'',rol:p.rol,email:p.email,img:p.avatar_url||''}});
@@ -223,7 +223,7 @@ async function loadAll(){
  pays=a[5].map(function(p){return {id:String(p.id),mid:p.member_id,uye:name[p.member_id]||'—',paket:p.paket,t:sdate(p.tarih),tarih:p.tarih,f:p.tutar,d:p.durum}});
  var g={};a[6].forEach(function(m){var t=g[m.member_id]=g[m.member_id]||{mid:m.member_id,un:false,m:[],last:''};t.m.push([m.gonderen==='member'?'u':'a',m.metin]);if(m.gonderen==='member'&&!m.okundu)t.un=true;t.last=m.created_at});
  threads=Object.keys(g).map(function(k){return g[k]}).sort(function(x,y){return x.last<y.last?1:-1});
- logs=a[9];wlogs=a[10];cks=a[12];mealsP={};a[11].forEach(function(r){mealsP[r.member_id]=r.plan||[]});club=a[13][0]||{};
+ logs=a[9];wlogs=a[10];cks=a[12];mealsP={};a[11].forEach(function(r){mealsP[r.member_id]=r.plan||[]});club=a[13][0]||{};alogs=a[14];
  gymCode='';try{var gc=await sb.rpc('today_gym_code');gymCode=gc&&gc.data||''}catch(e){}
  photos=a[8];purl={};
  if(photos.length){try{var su=await sb.storage.from('progress').createSignedUrls(photos.slice(-300).map(function(x){return x.path}),3600);(su.data||[]).forEach(function(x){if(x.signedUrl)purl[x.path]=x.signedUrl})}catch(e){}}
@@ -323,7 +323,7 @@ function sTakip(){
  if(!mine.length)return h+'<div class="empty">Bu üye henüz su veya kalori girmedi.</div>';
  var avg=function(k){return Math.round(mine.reduce(function(t,r){return t+r[k]},0)/mine.length)};
  h+='<div class="grid4" style="margin-bottom:14px"><div class="card stat"><small>Ortalama su</small><b>'+avg('su_ml')+' ml</b><span>Son '+mine.length+' gün</span></div><div class="card stat"><small>Ortalama kalori</small><b>'+avg('kalori')+' kcal</b><span>Son '+mine.length+' gün</span></div></div>';
- h+='<div class="tw"><table><thead><tr><th>Gün</th><th>Su</th><th>Kalori</th></tr></thead><tbody>'+mine.map(function(r){return '<tr><td>'+esc(r.gun)+'</td><td>'+r.su_ml+' ml <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.su_ml*100/su))+'</small></td><td>'+r.kalori+' kcal <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.kalori*100/kal))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
+ h+='<div class="tw"><table><thead><tr><th>Gün</th><th>Su</th><th>Kalori</th><th>Yakılan</th></tr></thead><tbody>'+mine.map(function(r){return '<tr><td>'+esc(r.gun)+'</td><td>'+r.su_ml+' ml <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.su_ml*100/su))+'</small></td><td>'+r.kalori+' kcal <small style="color:var(--muted)">%'+Math.min(100,Math.round(r.kalori*100/kal))+'</small></td><td>'+alogs.filter(function(x){return x.member_id===m.id&&x.gun===r.gun}).reduce(function(t,x){return t+x.kcal},0)+' kcal</td></tr>'}).join('')+'</tbody></table></div>';
  return h;
 }
 function sAntrenman(){

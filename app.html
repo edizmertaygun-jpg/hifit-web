@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796646950,NATIVE_L=3;
+var BUNDLED_V=1796647740,NATIVE_L=3;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;document.open();document.write(o.h);document.close()}
@@ -211,6 +211,9 @@ svg{display:block}
 .wf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.wf input{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);min-width:0}
 .wf #we{grid-column:1/3}.wf .btn{grid-column:1/3}
 .hrow button.lnk2{margin-left:8px}
+.fsr{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);margin-bottom:8px}
+.fpk{width:100%;text-align:left}.fpk small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.quick input[disabled],.quick button[disabled]{opacity:.6}
 .btn.ghost{width:100%;padding:14px;background:var(--soft);color:var(--accent);border:1.5px solid var(--accent)}
 .demo{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
 </style>
@@ -287,7 +290,7 @@ function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 
 function av(n,u,st){return u?'<div class="av im" style="background-image:url(\''+esc(u)+'\');'+(st||'')+'" role="img" aria-label="'+esc(n)+'"></div>':'<div class="av"'+(st?' style="'+st+'"':'')+'>'+init(n)+'</div>'}
 var state={view:'boot',mode:'in',err:'',email:'',ad:'',screen:'home',stack:[],day:0,running:false,done:{},meas:'kilo',pk:null,light:false,coach:'',draft:'',me:null};
-var D={wl:[],meals:[],club:{},cks:[],logs:[],photos:[],purl:{},profile:null,coaches:[],packages:[],days:[],meas:[],lessons:[],pays:[],notes:[],msgs:[]};
+var D={fl:[],al:[],wl:[],meals:[],club:{},cks:[],logs:[],photos:[],purl:{},profile:null,coaches:[],packages:[],days:[],meas:[],lessons:[],pays:[],notes:[],msgs:[]};
 var $=function(s){return document.querySelector(s)};
 var view=$('#view'),top=$('#top'),tabs=$('#tabs'),toastEl=$('#toast'),tt;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('on')},2400)}
@@ -298,7 +301,7 @@ function seenSet(v){try{localStorage.setItem('hifit_seen',v)}catch(e){}}
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
 async function loadAll(){
  var uid=state.me.id;
- var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []})]);
+ var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('food_logs','created_at').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []})]);
  var name={};a[0].forEach(function(p){name[p.id]=p.ad||p.email});
  D.profile=a[0].filter(function(p){return p.id===uid})[0]||D.profile;
  D.coaches=a[0].filter(function(p){return p.rol!=='member'}).map(function(p){return {id:p.id,ad:p.ad||p.email,uz:p.uzmanlik||'Antrenör',img:p.avatar_url||''}});
@@ -318,6 +321,8 @@ async function loadAll(){
  D.meals=(a[11].filter(function(x){return x.member_id===uid})[0]||{}).plan||[];
  D.club=a[12][0]||{};
  D.cks=a[13].filter(function(x){return x.member_id===uid});
+ D.fl=a[14].filter(function(x){return x.member_id===uid});
+ D.al=a[15].filter(function(x){return x.member_id===uid});
  if(state.day>=D.days.length)state.day=0;
  schedRem();
 }
@@ -337,7 +342,7 @@ function header(){
     '<div class="logo">HiFİT<small>GÜCÜNÜ HİSSET</small></div>'+
     '<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>';
  }else{
-  var ti={measure:'Ölçüm - Beslenme',program:'Program Kartlarım',packages:'Paketler',ask:'Bize Sor',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Listem',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
+  var ti={measure:'Ölçüm - Beslenme',program:'Program Kartlarım',packages:'Paketler',ask:'Bize Sor',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Listem',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
   h='<button class="ib" data-a="back" aria-label="Geri">'+ic('back')+'</button><h1>'+ti+'</h1>'+
     (s==='menu'?'<span class="ib"></span>':'<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>');
  }
@@ -524,6 +529,46 @@ async function otaCheck(){
   localStorage.setItem('hifit_ota',JSON.stringify({v:j.v,n:j.n||1,h:t}));state.upd=true;render();
  }catch(e){}finally{otaBusy=false}
 }
+/* ---------- yemek ve spor ---------- */
+var FOODS=[["Yumurta (haşlanmış)",155,13,1.1,11,50,"1 adet"],["Yumurta (omlet/sahanda)",196,13.6,0.8,15,60,"1 yumurta"],["Yumurta akı",52,11,0.7,0.2,33,"1 adet"],["Menemen",130,7,5,9,200,"1 porsiyon"],["Sucuklu yumurta",280,16,2,23,150,"1 porsiyon"],["Beyaz peynir",264,17,1.5,21,30,"1 dilim"],["Kaşar peyniri",350,25,1,28,30,"1 dilim"],["Lor peyniri",98,11,3.4,4.3,50,"2 yemek kaşığı"],["Süzme peynir",90,11,3,4,50,"2 yemek kaşığı"],["Labne",180,6,4,16,30,"1 yemek kaşığı"],["Zeytin (siyah)",115,0.8,6,10,30,"10 adet"],["Zeytin (yeşil)",145,1,4,15,30,"8 adet"],["Bal",304,0.3,82,0,20,"1 yemek kaşığı"],["Reçel",250,0.4,62,0.1,20,"1 yemek kaşığı"],["Pekmez",290,1,72,0,20,"1 yemek kaşığı"],["Tereyağı",717,0.9,0.1,81,10,"1 tatlı kaşığı"],["Zeytinyağı",884,0,0,100,14,"1 yemek kaşığı"],["Fıstık ezmesi",588,25,20,50,15,"1 yemek kaşığı"],["Tahin",595,17,21,54,15,"1 yemek kaşığı"],["Yulaf ezmesi (kuru)",389,17,66,7,40,"1 kase"],["Süt (tam yağlı)",61,3.2,4.8,3.3,200,"1 bardak"],["Süt (yarım yağlı)",46,3.4,4.8,1.5,200,"1 bardak"],["Yoğurt (tam yağlı)",61,3.5,4.7,3.3,150,"1 kase"],["Yoğurt (light)",40,4,5,0.5,150,"1 kase"],["Süzme yoğurt",97,9,4,5,100,"1 kase"],["Ayran",36,1.7,2.8,1.9,200,"1 bardak"],["Kefir",50,3.5,4,2,200,"1 bardak"],["Ekmek (beyaz)",265,9,49,3.2,30,"1 dilim"],["Ekmek (tam buğday)",247,13,41,3.4,30,"1 dilim"],["Simit",290,9,55,3.5,120,"1 adet"],["Poğaça",360,8,40,18,80,"1 adet"],["Börek (peynirli)",290,9,28,16,100,"1 dilim"],["Gözleme (peynirli)",250,9,30,10,150,"1 adet"],["Pilav (pirinç, pişmiş)",130,2.7,28,0.3,150,"1 porsiyon"],["Bulgur pilavı",83,3,19,0.2,150,"1 porsiyon"],["Makarna (haşlanmış)",158,5.8,31,0.9,200,"1 porsiyon"],["Makarna (soslu)",180,6,30,4,250,"1 porsiyon"],["Mercimek çorbası",55,3,9,1,250,"1 kase"],["Ezogelin çorbası",60,3,10,1,250,"1 kase"],["Domates çorbası",45,1.5,8,1,250,"1 kase"],["Tavuk göğsü (pişmiş)",165,31,0,3.6,150,"1 porsiyon"],["Tavuk but (derisiz, pişmiş)",209,26,0,11,120,"1 adet"],["Tavuk (ızgara, derili)",240,25,0,15,150,"1 porsiyon"],["Tavuk döner dürüm",220,14,24,8,200,"1 adet"],["Köfte (pişmiş)",230,18,5,15,100,"4 adet"],["Dana kıyma (pişmiş)",250,26,0,15,100,"1 porsiyon"],["Dana biftek",217,26,0,12,150,"1 porsiyon"],["Kuzu eti (pişmiş)",294,25,0,21,120,"1 porsiyon"],["Et döner",230,17,5,16,100,"1 porsiyon"],["Sucuk",450,20,3,40,30,"3 dilim"],["Sosis",300,12,3,27,50,"1 adet"],["Hindi füme",110,18,2,3,30,"2 dilim"],["Somon (pişmiş)",208,20,0,13,150,"1 porsiyon"],["Ton balığı (konserve, suda)",116,26,0,1,80,"1 küçük kutu"],["Levrek (pişmiş)",97,18,0,2,150,"1 porsiyon"],["Hamsi (tava)",180,20,3,10,120,"1 porsiyon"],["Nohut (haşlanmış)",164,8.9,27,2.6,100,"1 su bardağı yarısı"],["Kuru fasulye (yemek)",110,6,16,2.5,200,"1 porsiyon"],["Mercimek (haşlanmış)",116,9,20,0.4,100,"yarım su bardağı"],["Patates (haşlanmış)",87,1.9,20,0.1,150,"1 orta boy"],["Patates kızartması",312,3.4,41,15,120,"1 porsiyon"],["Karnıyarık",150,7,8,10,250,"1 porsiyon"],["Mantı",200,8,25,7,200,"1 porsiyon"],["Lahmacun",233,11,30,8,150,"1 adet"],["Pide (kıymalı)",250,11,32,9,250,"1 adet"],["Hamburger",250,13,30,9,200,"1 adet"],["Pizza",266,11,33,10,110,"1 dilim"],["Dolma (zeytinyağlı)",150,3,20,7,100,"4 adet"],["Sarma (etli)",140,7,13,7,100,"4 adet"],["Ispanak yemeği",60,3,6,3,200,"1 porsiyon"],["Zeytinyağlı fasulye",90,2,9,5,200,"1 porsiyon"],["Çiğ köfte",190,5,35,3,100,"1 porsiyon"],["Elma",52,0.3,14,0.2,180,"1 orta boy"],["Muz",89,1.1,23,0.3,120,"1 adet"],["Portakal",47,0.9,12,0.1,180,"1 adet"],["Mandalina",53,0.8,13,0.3,80,"1 adet"],["Üzüm",69,0.7,18,0.2,150,"1 küçük salkım"],["Çilek",32,0.7,7.7,0.3,150,"1 kase"],["Karpuz",30,0.6,7.6,0.2,300,"1 dilim"],["Kavun",34,0.8,8,0.2,250,"1 dilim"],["Armut",57,0.4,15,0.1,180,"1 adet"],["Şeftali",39,0.9,10,0.3,150,"1 adet"],["Kiraz",63,1,16,0.2,100,"1 avuç"],["Nar",83,1.7,19,1.2,200,"1 adet"],["Kivi",61,1.1,15,0.5,70,"1 adet"],["Avokado",160,2,9,15,100,"yarım adet"],["Domates",18,0.9,3.9,0.2,120,"1 adet"],["Salatalık",15,0.7,3.6,0.1,100,"1 adet"],["Marul",15,1.4,2.9,0.2,50,"1 kase"],["Havuç",41,0.9,10,0.2,80,"1 adet"],["Biber",20,0.9,4.6,0.2,50,"1 adet"],["Patlıcan (pişmiş)",35,0.8,9,0.2,150,"1 porsiyon"],["Kabak (pişmiş)",20,1,4,0.2,150,"1 porsiyon"],["Brokoli (haşlanmış)",35,2.4,7,0.4,100,"1 kase"],["Mantar",22,3.1,3.3,0.3,100,"1 kase"],["Soğan",40,1.1,9,0.1,100,"1 orta boy"],["Çoban salata",50,1.5,6,2.5,200,"1 porsiyon"],["Badem",579,21,22,50,30,"1 avuç"],["Ceviz",654,15,14,65,30,"1 avuç"],["Fındık",628,15,17,61,30,"1 avuç"],["Yer fıstığı",567,26,16,49,30,"1 avuç"],["Antep fıstığı",560,20,28,45,30,"1 avuç"],["Kaju",553,18,30,44,30,"1 avuç"],["Kuru üzüm",299,3,79,0.5,30,"1 avuç"],["Kuru kayısı",241,3.4,63,0.5,40,"5 adet"],["Hurma",282,2.5,75,0.4,24,"2 adet"],["Çikolata (sütlü)",535,7.7,59,30,25,"3 kare"],["Çikolata (bitter)",546,5,61,31,25,"3 kare"],["Baklava",430,6,50,24,50,"1 dilim"],["Sütlaç",120,3,20,3,150,"1 kase"],["Kurabiye",480,6,65,22,30,"2 adet"],["Bisküvi",450,7,70,15,30,"3 adet"],["Kek",380,5,50,18,60,"1 dilim"],["Kruvasan",406,8,45,21,60,"1 adet"],["Cips",536,7,53,35,30,"1 küçük paket"],["Dondurma",207,3.5,24,11,70,"1 top"],["Lokum",340,0.5,85,0.5,30,"2 adet"],["Kola",42,0,10.6,0,330,"1 kutu"],["Meyve suyu",46,0.5,11,0.1,200,"1 bardak"],["Portakal suyu (taze)",45,0.7,10,0.2,200,"1 bardak"],["Şeker",387,0,100,0,5,"1 çay kaşığı"],["Latte (sütlü kahve)",45,2.5,4,2,250,"1 orta boy"],["Bira",43,0.5,3.6,0,500,"1 şişe"],["Whey protein tozu",400,80,8,6,30,"1 ölçek"],["Protein bar",350,30,35,10,60,"1 adet"],["Tavuk göğsü (çiğ)",120,23,0,2.6,150,"1 parça"],["Pirinç (çiğ)",360,7,79,0.6,60,"1 porsiyon"],["Bulgur (çiğ)",342,12,76,1.3,60,"1 porsiyon"],["Makarna (çiğ)",371,13,75,1.5,80,"1 porsiyon"],["Yulaf ezmesi (pişmiş)",71,2.5,12,1.5,200,"1 kase"]];
+var ACTS=[['Koşu (orta tempo)',9.8],['Koşu (hızlı)',11.5],['Yürüyüş',3.5],['Hızlı yürüyüş',4.5],['Bisiklet',8],['Yüzme',7],['Ağırlık antrenmanı',5],['HIIT / crossfit',8.5],['İp atlama',11],['Eliptik',5],['Merdiven çıkma',8],['Futbol',7],['Basketbol',6.5],['Tenis',7],['Boks',7.8],['Dans',5],['Yoga',2.5],['Pilates',3],['Kürek',7]];
+function nrm(t){return String(t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c')}
+function burned(g){return D.al.filter(function(x){return x.gun===g}).reduce(function(t,x){return t+x.kcal},0)}
+function macros(g){var r={p:0,k:0,y:0,n:0};D.fl.filter(function(x){return x.gun===g}).forEach(function(x){r.p+=+x.p;r.k+=+x.k;r.y+=+x.y;r.n++});return r}
+function wkg(){var m=D.meas.filter(function(r){return r.kilo!=null});return m.length?+m[m.length-1].kilo:(D.profile&&+D.profile.kilo)||70}
+function foodList(){
+ var q0=nrm(state.fq||'').trim(),a=FOODS.map(function(f,i){return {f:f,i:i}});
+ if(q0)a=a.filter(function(x){return nrm(x.f[0]).indexOf(q0)>=0});
+ a=a.slice(0,40);
+ return a.length?a.map(function(x){return '<button class="plan fpk" data-a="fpick" data-i="'+x.i+'"><div><b>'+esc(x.f[0])+'</b><small>'+x.f[1]+' kcal / 100 g · '+esc(x.f[6])+' ('+x.f[5]+' g)</small></div></button>'}).join(''):'<p class="hint">Bulunamadı. Kalorisini biliyorsan Su ve Kalori ekranından elle ekleyebilirsin.</p>';
+}
+function foodCalc(f,g){var k=f[1]*g/100;return {kcal:Math.round(k),p:f[2]*g/100,k:f[3]*g/100,y:f[4]*g/100}}
+function vFood(){
+ var t=todayS(),h='';
+ if(state.fsel!=null&&FOODS[state.fsel]){
+  var f=FOODS[state.fsel],g=num(state.fg)||f[5],c=foodCalc(f,g);
+  h+='<div class="card"><div class="trk"><b>'+esc(f[0])+'</b><button class="lnk2" data-a="fback">Geri</button></div><p class="hint" style="margin:4px 0 10px">100 g: '+f[1]+' kcal · P '+f[2]+' · K '+f[3]+' · Y '+f[4]+'</p>'+
+   '<div class="quick"><button data-a="fport">'+esc(f[6])+' ('+f[5]+' g)</button><input id="fg" inputmode="decimal" value="'+esc(String(g))+'" aria-label="Gram"><button style="flex:0 0 auto" disabled>gram</button></div>'+
+   '<div class="resg"><div><small>Kalori</small><b id="fk">'+c.kcal+'</b><i>kcal</i></div><div><small>Protein / Karb. / Yağ</small><b id="fm" style="font-size:16px">'+fm(c.p.toFixed(0))+' / '+fm(c.k.toFixed(0))+' / '+fm(c.y.toFixed(0))+'</b><i>gram</i></div></div><button class="btn" data-a="faddf">Günlüğe ekle</button></div>';
+ }else{
+  h+='<input id="fs" class="fsr" placeholder="Yemek ara (pilav, elma, tavuk…)" value="'+esc(state.fq||'')+'" aria-label="Yemek ara" autocomplete="off"><p class="hint">Değerler yaklaşık ortalamalardır. Pişirme ve porsiyona göre değişir.</p><div id="fl">'+foodList()+'</div>';
+ }
+ var td=D.fl.filter(function(x){return x.gun===t}),mc=macros(t);
+ if(td.length)h+='<div class="sec"><h3>Bugün yediklerin</h3></div><div class="card">'+td.map(function(x){return '<div class="hrow"><span>'+esc(x.ad)+' <small style="color:var(--muted)">'+fm(+x.gram)+' g</small></span><span>'+x.kcal+' kcal</span><button class="lnk2" data-a="fdel" data-id="'+x.id+'" aria-label="Sil">Sil</button></div>'}).join('')+'<div class="hrow"><b>Toplam</b><b>'+td.reduce(function(s2,x){return s2+x.kcal},0)+' kcal</b></div><p class="hint" style="margin:6px 0 0">Protein '+fm(mc.p.toFixed(0))+' g · Karbonhidrat '+fm(mc.k.toFixed(0))+' g · Yağ '+fm(mc.y.toFixed(0))+' g</p></div>';
+ return h;
+}
+function vSport(){
+ var t=todayS(),st=state.sp=state.sp||{i:0,d:''},w=wkg(),h='<div class="card"><b style="font-weight:600">Spor ekle</b><p class="hint" style="margin:4px 0 10px">Yakılan kalori kilona ('+fm(+w.toFixed(0))+' kg) ve süreye göre hesaplanır.</p>'+
+  '<label class="cf"><small>Aktivite</small><select id="sa">'+ACTS.map(function(a,i){return '<option value="'+i+'"'+(i===st.i?' selected':'')+'>'+a[0]+'</option>'}).join('')+'</select></label>'+
+  '<label class="cf"><small>Süre (dakika)</small><input id="sd" inputmode="numeric" value="'+esc(st.d)+'" placeholder="30"></label>'+
+  '<div class="resg"><div><small>Yakılan</small><b id="sk">'+sportKcal(st)+'</b><i>kcal</i></div><div><small>Bugün toplam</small><b>'+burned(t)+'</b><i>kcal</i></div></div><button class="btn" data-a="addsport">Ekle</button></div>';
+ var td=D.al.filter(function(x){return x.gun===t});
+ if(td.length)h+='<div class="sec"><h3>Bugün</h3></div><div class="card">'+td.map(function(x){return '<div class="hrow"><span>'+esc(x.tur)+' <small style="color:var(--muted)">'+x.dakika+' dk</small></span><span>'+x.kcal+' kcal</span><button class="lnk2" data-a="sdel" data-id="'+x.id+'" aria-label="Sil">Sil</button></div>'}).join('')+'</div>';
+ var days={};D.al.forEach(function(x){days[x.gun]=(days[x.gun]||0)+x.kcal});var dk=Object.keys(days).sort().reverse().filter(function(k){return k!==t}).slice(0,6);
+ if(dk.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+dk.map(function(k){return '<div class="hrow"><span>'+sdate(k)+'</span><span>'+days[k]+' kcal yakıldı</span></div>'}).join('')+'</div>';
+ return h;
+}
+function sportKcal(st){var d=num(st.d);return d>0?Math.round(ACTS[st.i][1]*wkg()*d/60):0}
 /* ---------- su ve kalori ---------- */
 var SU_DEF=2500,KAL_DEF=2200;
 function logOf(g){return D.logs.filter(function(x){return x.gun===g})[0]||{su_ml:0,kalori:0}}
@@ -540,7 +585,12 @@ function trkCard(){
 function vTrack(){
  var g=goals(),l=logOf(todayS()),r=remGet(),h='';
  h+='<div class="card"><div class="trk"><b>Su</b><span>'+l.su_ml+' / '+g.su+' ml</span></div><div class="bar big"><i style="width:'+pct(l.su_ml,g.su)+'%"></i></div><div class="quick">'+[200,330,500].map(function(n){return '<button data-a="water" data-n="'+n+'">+'+n+'</button>'}).join('')+'<button data-a="water" data-n="-200">−200</button></div></div>';
- h+='<div class="card"><div class="trk"><b>Kalori</b><span>'+l.kalori+' / '+g.kal+' kcal</span></div><div class="bar big"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div><div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
+ var ya=burned(todayS()),net=l.kalori-ya,kalan=g.kal-net,mc=macros(todayS());
+ h+='<div class="card"><div class="trk"><b>Kalori</b><span>'+l.kalori+' / '+g.kal+' kcal</span></div><div class="bar big"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div>'+
+  '<div class="chips" style="justify-content:flex-start;margin-bottom:12px"><span>Yakılan '+ya+'</span><span>Net '+net+'</span><span>'+(kalan>=0?'Kalan '+kalan:'Fazla '+(-kalan))+'</span></div>'+
+  (mc.n?'<p class="hint" style="margin:0 0 12px">Protein '+fm(mc.p.toFixed(0))+' g · Karbonhidrat '+fm(mc.k.toFixed(0))+' g · Yağ '+fm(mc.y.toFixed(0))+' g</p>':'')+
+  '<div class="quick" style="margin-bottom:10px"><button data-go="food">Yemek ekle</button><button data-go="sport">Spor ekle</button></div>'+
+  '<div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
  h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.</p></div>';
  h+='<div class="card"><b style="font-weight:600">Hatırlatmalar</b>'+
   [['su','Su hatırlatması','Her 2 saatte bir, 10:00 ile 20:00 arası'],['kal','Kalori hatırlatması','13:30 ve 20:30'],['ders','Ders hatırlatması','Dersten 1 saat önce'],['paket','Paket bitiş uyarısı','Bitmeden 7 gün ve 1 gün önce']].map(function(x){return '<button class="tgl'+(r[x[0]]?' on':'')+'" data-a="rem" data-k="'+x[0]+'" role="switch" aria-checked="'+(!!r[x[0]])+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><i></i></button>'}).join('')+
@@ -549,14 +599,14 @@ function vTrack(){
  if(days.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+days.map(function(x){return '<div class="hrow"><span>'+pd(x.gun).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'numeric'})+'</span><span>'+x.su_ml+' ml</span><span>'+x.kalori+' kcal</span></div>'}).join('')+'</div>';
  return h;
 }
-function addLog(f,d){
+function addLog(f,d,pre){
  var t=todayS(),l=logOf(t),row={member_id:state.me.id,gun:t,su_ml:l.su_ml||0,kalori:l.kalori||0};
  row[f]=Math.max(0,Math.min(f==='su_ml'?10000:20000,(row[f]||0)+d));
  var ex=D.logs.filter(function(x){return x.gun===t})[0];if(ex)Object.assign(ex,row);else D.logs.push(row);
  if(f==='su_ml'&&d>0)lastSuSet(Date.now());
  if(f==='su_ml'&&row.su_ml>=goals().su&&d>0)toast('Günlük su hedefine ulaştın!');
  render();
- act(async function(){var r=await sb.from('daily_logs').upsert(row,{onConflict:'member_id,gun'}).select();if(r.error)throw r.error},null);
+ act(async function(){if(pre)await pre();var r=await sb.from('daily_logs').upsert(row,{onConflict:'member_id,gun'}).select();if(r.error)throw r.error},null);
 }
 var schedSig='';
 function LN(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications}
@@ -658,7 +708,7 @@ function readCalc(){var c=state.calc;c.yas=num($('#cy').value);c.boy=num($('#cb'
 /* ---------- seviye, seri, rozet ---------- */
 var LV=[['Çaylak',0],['Girişimci',100],['Dirençli',300],['Savaşçı',700],['Ufkun Ötesi',1400],['Canavar',2500],['Efsane',4000]];
 function dS(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function actDays(){var o={},t=todayS();D.wl.forEach(function(x){o[x.gun]=1});D.cks.forEach(function(x){o[x.gun]=1});D.lessons.filter(function(l){return l.mine&&l.tarih<=t}).forEach(function(l){o[l.tarih]=1});return o}
+function actDays(){var o={},t=todayS();D.wl.forEach(function(x){o[x.gun]=1});D.cks.forEach(function(x){o[x.gun]=1});D.al.forEach(function(x){o[x.gun]=1});D.lessons.filter(function(l){return l.mine&&l.tarih<=t}).forEach(function(l){o[l.tarih]=1});return o}
 function streak(){var o=actDays(),d=new Date(),n=0;if(!o[dS(d)])d.setDate(d.getDate()-1);while(o[dS(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function bestStreak(){var ks=Object.keys(actDays()).sort(),b=0,c=0,pv=null;ks.forEach(function(k){var d=pd(k);if(pv&&Math.round((d-pv)/864e5)===1)c++;else c=1;if(c>b)b=c;pv=d});return b}
 function points(){
@@ -727,7 +777,7 @@ function vMeals(){
  var h='<div class="card"><div class="trk"><b>Günlük plan</b><span>'+tot+' kcal</span></div><p class="hint" style="margin:6px 0 0">Yediğin öğünde "Yedim"e bas, kalorin günlük takibe eklensin.</p></div>';
  return h+D.meals.map(function(m,i){var d=eat.indexOf(i)>=0;return '<div class="card"><div class="trk"><b>'+esc(m.ad||'Öğün')+'</b><span>'+(m.saat?esc(m.saat):'')+'</span></div><p style="margin:8px 0;line-height:1.45;color:var(--text)">'+esc(m.icerik||'')+'</p><div class="trk"><small style="color:var(--muted)">'+(+m.kal||0)+' kcal</small><button class="lnk2" '+(d?'disabled':'data-a="eat" data-i="'+i+'"')+'>'+(d?'Eklendi':'Yedim')+'</button></div></div>'}).join('');
 }
-var views={workout:vWorkout,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
+var views={food:vFood,sport:vSport,workout:vWorkout,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
 function render(){
  if(state.view!=='app'){
   top.style.display='none';tabs.style.display='none';
@@ -780,6 +830,13 @@ document.addEventListener('click',function(e){
  else if(a==='docalc'){var c1=readCalc();c1.res=bodyCalc(c1);render()}
  else if(a==='savecalc'){var c2=readCalc(),r2=bodyCalc(c2);if(r2.err){toast(r2.err);return}act(async function(){var r=await sb.from('profiles').update({cinsiyet:c2.g,yas:Math.round(c2.yas),boy:Math.round(c2.boy),kilo:c2.kilo,boyun:c2.boyun,bel:c2.bel,kalca:c2.g==='K'?c2.kalca:null}).eq('id',state.me.id).select();if(r.error)throw r.error;var m=await sb.from('measurements').insert({member_id:state.me.id,tarih:todayS(),kilo:c2.kilo,yag:+r2.bf.toFixed(1),kas:+r2.kas.toFixed(1)});if(m.error)throw m.error},'Ölçümlerine kaydedildi')}
  else if(a==='calgoal'){var r3=bodyCalc(readCalc());if(r3.err){toast(r3.err);return}act(async function(){var r=await sb.from('profiles').update({kal_hedef:Math.round(r3.tdee/10)*10}).eq('id',state.me.id).select();if(r.error)throw r.error},'Kalori hedefin güncellendi')}
+ else if(a==='fpick'){state.fsel=+el.dataset.i;state.fg=String(FOODS[state.fsel][5]);render()}
+ else if(a==='fback'){state.fsel=null;render()}
+ else if(a==='fport'){state.fg=String(FOODS[state.fsel][5]);render()}
+ else if(a==='faddf'){var ff=FOODS[state.fsel],gg=num($('#fg').value);if(!(gg>0&&gg<=5000)){toast('Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:todayS(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
+ else if(a==='fdel'){var fx=D.fl.filter(function(x){return String(x.id)===String(id)})[0];if(fx)addLog('kalori',-fx.kcal,async function(){var r=await sb.from('food_logs').delete().eq('id',id);if(r.error)throw r.error})}
+ else if(a==='addsport'){var sx=state.sp||{i:0,d:''},sd=num($('#sd').value),sa=+$('#sa').value;if(!(sd>0&&sd<=1440)){toast('Süreyi dakika olarak gir');return}state.sp={i:sa,d:''};act(async function(){var r=await sb.from('activity_logs').insert({member_id:state.me.id,gun:todayS(),tur:ACTS[sa][0],dakika:Math.round(sd),kcal:Math.round(ACTS[sa][1]*wkg()*sd/60)}).select();if(r.error)throw r.error},'Spor eklendi')}
+ else if(a==='sdel'){act(async function(){var r=await sb.from('activity_logs').delete().eq('id',id);if(r.error)throw r.error},'Silindi')}
  else if(a==='addset'){var f0=state.wf=state.wf||{},nm=$('#we').value.trim(),kg0=num($('#wk').value),rp=parseInt($('#wr').value,10);if(!nm){toast('Egzersiz adını yaz');return}if(kg0===null||kg0<0||kg0>1000){toast('Ağırlığı kontrol et');return}if(!(rp>0&&rp<=1000)){toast('Tekrar sayısını gir');return}f0.e=nm;f0.k=String(kg0);f0.r=String(rp);act(async function(){var r=await sb.from('workout_logs').insert({member_id:state.me.id,gun:todayS(),egzersiz:nm,kg:kg0,tekrar:rp}).select();if(r.error)throw r.error},'Set eklendi')}
  else if(a==='delset'){act(async function(){var r=await sb.from('workout_logs').delete().eq('id',id);if(r.error)throw r.error},'Set silindi')}
  else if(a==='wx'){state.wx=el.dataset.k;render()}
@@ -803,6 +860,7 @@ document.addEventListener('click',function(e){
 });
 function resizeImg(file,full){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var c=document.createElement('canvas'),x,S=400;if(full){var k=Math.min(1,1000/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height)}else{c.width=S;c.height=S;x=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;x.drawImage(im,sx,sy,m,m,0,0,S,S)}URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Resim işlenemedi'))},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Resim açılamadı'))};im.src=u})}
 document.addEventListener('change',function(e){
+ if(e.target.id==='sa'){state.sp=state.sp||{i:0,d:''};state.sp.i=+e.target.value;$('#sk').textContent=sportKcal(state.sp);return}
  if(e.target.id==='we'){var l0=lastOf(e.target.value.trim());state.wf=state.wf||{};state.wf.e=e.target.value.trim();if(l0){state.wf.k=String(+l0.kg);state.wf.r=String(l0.tekrar);$('#wk').value=state.wf.k;$('#wr').value=state.wf.r}return}
  if(e.target.id==='pp'&&e.target.files&&e.target.files[0]){
   var f2=e.target.files[0],v=state.pv,ay=ayNow();toast('Fotoğraf yükleniyor…');
@@ -822,7 +880,10 @@ document.addEventListener('change',function(e){
   var r=await sb.from('profiles').update({avatar_url:url}).eq('id',state.me.id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Kaydedilemedi');
  },'Fotoğrafın güncellendi');
 });
-document.addEventListener('input',function(e){if(e.target.id==='mi')state.draft=e.target.value;var wf={we:'e',wk:'k',wr:'r'}[e.target.id];if(wf){state.wf=state.wf||{};state.wf[wf]=e.target.value}});
+document.addEventListener('input',function(e){if(e.target.id==='mi')state.draft=e.target.value;if(e.target.id==='fs'){state.fq=e.target.value;var fl=$('#fl');if(fl)fl.innerHTML=foodList()}
+ if(e.target.id==='fg'){state.fg=e.target.value;var ff2=FOODS[state.fsel];if(ff2){var c3=foodCalc(ff2,num(e.target.value)||0);$('#fk').textContent=c3.kcal;$('#fm').textContent=fm(c3.p.toFixed(0))+' / '+fm(c3.k.toFixed(0))+' / '+fm(c3.y.toFixed(0))}}
+ if(e.target.id==='sd'){state.sp=state.sp||{i:0,d:''};state.sp.d=e.target.value;$('#sk').textContent=sportKcal(state.sp)}
+ var wf={we:'e',wk:'k',wr:'r'}[e.target.id];if(wf){state.wf=state.wf||{};state.wf[wf]=e.target.value}});
 document.addEventListener('submit',async function(e){
  var f=e.target.closest('[data-f],#sf');if(!f)return;e.preventDefault();
  if(f.id==='sf'){

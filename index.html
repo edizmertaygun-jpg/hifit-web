@@ -63,6 +63,11 @@ textarea.in{font:inherit;color:var(--text)}
 .who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
 .av{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--surface2);flex:none}
 .sec{flex:1;overflow-y:auto;padding:24px 28px 40px}
+.cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;max-width:1100px}
+.ci{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px}
+.ci .th{position:relative;flex:none;width:72px;height:54px;border-radius:10px;overflow:hidden;background:#161616;padding:0}.ci .th img,.ci .th video{width:100%;height:100%;object-fit:cover;display:block}
+.ci .vb{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:9px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px}
+.ci .tx{flex:1;min-width:0}.ci .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci .tx small{display:block;color:var(--muted);font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pimg{aspect-ratio:4/3;background:#161616;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-bottom:10px;color:var(--accent);font-size:40px;font-weight:700}.pimg img{width:100%;height:100%;object-fit:cover}.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.hfig{background:#161616;border-radius:12px;padding:8px;margin:10px 0}.hst{margin:8px 0 8px 18px;padding:0;line-height:1.5}.hip{color:var(--accent);font-size:13px}details summary{cursor:pointer;color:var(--accent);margin-bottom:8px}.hday{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}.hex{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:4px 0;font-size:14px}.hex a{color:var(--text);text-decoration:none}.hex span{color:var(--muted)}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
@@ -3095,10 +3100,7 @@ function sGorseller(){
  var h='<p style="color:var(--muted);margin:0 0 14px;max-width:620px">Üyelerin uygulamada ana ekranda gördüğü kayan görseller. Salonunun tanıtımı, kampanya, yeni ekipman, etkinlik gibi fotoğraflar ekle. Yatay (geniş) fotoğraflar ve kısa videolar (en fazla 20 MB, yaklaşık 15-20 saniye, sessiz oynar) en iyi görünür. En fazla 10 görsel.</p>'+
  '<div class="card" style="max-width:620px;margin-bottom:14px"><h3>Yeni görsel ekle</h3><label class="lab" for="gn">Fotoğraf ya da kısa video seç</label><input type="file" id="gn" accept="image/*,video/mp4,video/webm,video/quicktime" data-c="bnew"'+(banners.length>=10?' disabled':'')+'></div>';
  if(!banners.length)return h+'<div class="empty">Henüz görsel yok. Yukarıdan fotoğraf ekle, üyelerin ana ekranında görünsün.</div>';
- return h+'<div class="grid3">'+banners.map(function(b){return '<div class="card"><div class="pimg" style="aspect-ratio:16/9">'+(b.v?'<video src="'+esc(b.foto)+'#t=0.1" muted controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>':'<img src="'+esc(b.foto)+'" alt="'+esc(b.t||'Görsel')+'">')+'</div>'+
-  '<label class="lab">Başlık (isteğe bağlı)</label><input class="in" style="width:100%;margin-bottom:8px" data-c="bt" data-id="'+b.id+'" value="'+esc(b.t)+'" maxlength="60">'+
-  '<div class="row"><div>Yayında</div><button class="sw'+(b.on?' on':'')+'" data-a="bon" data-id="'+b.id+'" aria-label="Yayında"></button></div>'+
-  '<div class="tools" style="margin:10px 0 0"><button class="d sm" data-a="bdel" data-id="'+b.id+'">Sil</button></div></div>'}).join('')+'</div>';
+ return h+'<div class="cl">'+banners.map(function(b){return '<div class="ci"><button class="th" '+(b.v?'':'data-a="zoom" data-u="'+esc(b.foto)+'"')+' aria-label="Önizleme">'+(b.v?'<video src="'+esc(b.foto)+'#t=0.1" muted playsinline preload="metadata"></video>':'<img src="'+esc(b.foto)+'" alt="'+esc(b.t||'Görsel')+'">')+(b.v?'<i class="vb">▶</i>':'')+'</button><div class="tx"><input class="in" style="width:100%;padding:6px 10px" data-c="bt" data-id="'+b.id+'" value="'+esc(b.t)+'" maxlength="60" placeholder="Başlık (isteğe bağlı)" aria-label="Başlık"></div><button class="sw'+(b.on?' on':'')+'" data-a="bon" data-id="'+b.id+'" aria-label="Yayında"></button><button class="d sm" data-a="bdel" data-id="'+b.id+'">Sil</button></div>'}).join('')+'</div>';
 }
 function sAletler(){
  var q=hfNrm(S.eq||''),ex=HF_EX.filter(function(e){return e.id!=='warm'&&(!q||hfNrm(e.ad+' '+e.kas+' '+e.al.join(' ')).indexOf(q)>=0)});
@@ -3110,7 +3112,7 @@ function sAletler(){
  '<div id="eql" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:12px">'+ex.map(function(e){return '<label style="display:flex;gap:8px;align-items:center;padding:6px 4px"><input type="checkbox" name="h" value="'+esc(e.ad)+'"><span>'+esc(e.ad)+' <small style="color:var(--muted)">'+esc(e.kas)+'</small></span></label>'}).join('')+'</div>'+
  '<button class="b" type="submit"'+(equip.length>=60?' disabled':'')+'>Alet ekle</button></form>';
  if(!equip.length)return h+'<div class="empty">Henüz alet eklenmedi.</div>';
- return h+'<div class="grid3">'+equip.map(function(x){return '<div class="card"><div class="pimg" style="aspect-ratio:4/3"><img src="'+esc(x.foto)+'" alt="'+esc(x.ad)+'"></div><b>'+esc(x.ad)+'</b><p style="color:var(--muted);font-size:13px;margin:6px 0 10px">'+(x.h.length?x.h.map(esc).join(', '):'Hareket bağlanmamış')+'</p><div class="tools" style="margin:0"><button class="d sm" data-a="eqdel" data-id="'+x.id+'">Sil</button></div></div>'}).join('')+'</div>';
+ return h+'<div class="cl">'+equip.map(function(x){return '<div class="ci"><button class="th" data-a="zoom" data-u="'+esc(x.foto)+'" aria-label="Büyüt"><img src="'+esc(x.foto)+'" alt="'+esc(x.ad)+'"></button><div class="tx"><b>'+esc(x.ad)+'</b><small>'+(x.h.length?x.h.map(esc).join(', '):'Hareket bağlanmamış')+'</small></div><button class="d sm" data-a="eqdel" data-id="'+x.id+'">Sil</button></div>'}).join('')+'</div>';
 }
 function sKulup(){
  return '<form class="card" data-f="club" style="max-width:560px"><h3>Kulüp bilgileri</h3><p style="color:var(--muted);margin:0 0 12px">Üyelerin uygulamada Kulüp Bilgileri bölümünde gördüğü bilgiler.</p>'+

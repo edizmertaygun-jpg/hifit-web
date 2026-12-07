@@ -2988,9 +2988,9 @@ function sFotolar(){
 }
 function sTakip(){
  var v=vis();if(!v.length)return '<div class="empty">Henüz üye yok.</div>';
- var m=mem(S.fm)||v[0],su=m.su_hedef||2500,kal=m.kal_hedef||2200;
+ var m=mem(S.fm)||v[0],su=m.su_hedef||2500,pkal=(mealsP[m.id]||[]).reduce(function(t,x){return t+(Math.round(+x.kal)||0)},0),kal=pkal>0?pkal:(m.kal_hedef||2200);
  var mine=logs.filter(function(r){return r.member_id===m.id}).sort(function(a,b){return a.gun<b.gun?1:-1}).slice(0,14);
- var h='<div class="tools">'+mpick('fm')+'<span style="color:var(--muted)">Hedef: '+su+' ml su, '+kal+' kcal</span></div>';
+ var h='<div class="tools">'+mpick('fm')+'<span style="color:var(--muted)">Hedef: '+su+' ml su, '+kal+' kcal'+(pkal>0?' (beslenme listesinden)':'')+'</span></div>';
  if(!mine.length)return h+'<div class="empty">Bu üye henüz su veya kalori girmedi.</div>';
  var avg=function(k){return Math.round(mine.reduce(function(t,r){return t+r[k]},0)/mine.length)};
  h+='<div class="grid4" style="margin-bottom:14px"><div class="card stat"><small>Ortalama su</small><b>'+avg('su_ml')+' ml</b><span>Son '+mine.length+' gün</span></div><div class="card stat"><small>Ortalama kalori</small><b>'+avg('kalori')+' kcal</b><span>Son '+mine.length+' gün</span></div></div>';

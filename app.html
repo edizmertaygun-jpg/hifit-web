@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796657408,NATIVE_L=4;
+var BUNDLED_V=1796657619,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1058,7 +1058,8 @@ function sportKcal(st){var d=num(st.d);return d>0?Math.round(ACTS[st.i][1]*wkg()
 /* ---------- su ve kalori ---------- */
 var SU_DEF=2500,KAL_DEF=2200;
 function logOf(g){return D.logs.filter(function(x){return x.gun===g})[0]||{su_ml:0,kalori:0}}
-function goals(){var p=D.profile||{};return {su:p.su_hedef||SU_DEF,kal:p.kal_hedef||KAL_DEF}}
+function planKcal(){return (D.meals||[]).reduce(function(t,m){return t+(Math.round(+m.kal)||0)},0)}
+function goals(){var p=D.profile||{},pk=planKcal();return {su:p.su_hedef||SU_DEF,kal:pk>0?pk:(p.kal_hedef||KAL_DEF),plan:pk>0}}
 function pct(a,b){return Math.max(0,Math.min(100,Math.round(a*100/b)))}
 function remGet(){var v={};try{v=JSON.parse(localStorage.getItem('hifit_rem'))||{}}catch(e){}return {su:v.su!==false,kal:v.kal!==false,ders:v.ders!==false,paket:v.paket!==false,hafta:v.hafta!==false}}
 function remSet(v){try{localStorage.setItem('hifit_rem',JSON.stringify(v))}catch(e){}}
@@ -1086,7 +1087,7 @@ function vTrack(){
   '<div class="quick" style="margin-bottom:10px"><button data-go="food">Yemek ekle</button><button data-go="sport">Spor ekle</button></div>'+
   '<div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
  h+=macroCard();
- h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.</p></div>';
+ h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"'+(g.plan?' readonly style="opacity:.6"':'')+'><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">'+(g.plan?'Kalori hedefin antrenörünün hazırladığı beslenme listesinden gelir ('+g.kal+' kcal). Su hedefini buradan değiştirebilirsin.':'Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.')+'</p></div>';
 
  var days=D.logs.slice().sort(function(a,b){return a.gun<b.gun?1:-1}).slice(0,7);
  if(days.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+days.map(function(x){return '<div class="hrow"><span>'+pd(x.gun).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'numeric'})+'</span><span>'+x.su_ml+' ml</span><span>'+x.kalori+' kcal</span></div>'}).join('')+'</div>';
@@ -1416,7 +1417,7 @@ document.addEventListener('click',function(e){
  else if(a==='reload'){location.reload()}
  else if(a==='water')addLog('su_ml',+el.dataset.n)
  else if(a==='kcal'||a==='kcals'){var kv=parseInt($('#kc').value,10);if(!kv||kv<=0){toast('Kalori değeri gir');return}addLog('kalori',a==='kcal'?kv:-kv)}
- else if(a==='savegoals'){var sg=parseInt($('#sg').value,10),kg=parseInt($('#kg').value,10);if(!(sg>=500&&sg<=10000)||!(kg>=800&&kg<=10000)){toast('Hedef değerleri kontrol et');return}act(async function(){var r=await sb.from('profiles').update({su_hedef:sg,kal_hedef:kg}).eq('id',state.me.id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Kaydedilemedi')},'Hedefler kaydedildi')}
+ else if(a==='savegoals'){var sg=parseInt($('#sg').value,10),kg=goals().plan?(D.profile&&D.profile.kal_hedef)||KAL_DEF:parseInt($('#kg').value,10);if(!(sg>=500&&sg<=10000)||!(kg>=800&&kg<=10000)){toast('Hedef değerleri kontrol et');return}act(async function(){var r=await sb.from('profiles').update({su_hedef:sg,kal_hedef:kg}).eq('id',state.me.id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Kaydedilemedi')},'Hedefler kaydedildi')}
  else if(a==='rem'){var rr=remGet();rr[el.dataset.k]=!rr[el.dataset.k];remSet(rr);render();schedRem(true);toast(rr[el.dataset.k]?'Hatırlatma açıldı':'Hatırlatma kapatıldı')}
  else if(a==='zoom'){state.zoom=el.dataset.u;render()}
  else if(a==='unzoom'){state.zoom='';render()}

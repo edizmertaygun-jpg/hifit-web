@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796665910,NATIVE_L=4;
+var BUNDLED_V=1796666112,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1086,7 +1086,15 @@ function sportKcal(st){var d=num(st.d);return d>0?Math.round(ACTS[st.i][1]*wkg()
 var SU_DEF=2500,KAL_DEF=2200;
 function logOf(g){return D.logs.filter(function(x){return x.gun===g})[0]||{su_ml:0,kalori:0}}
 function planKcal(){return (D.meals||[]).reduce(function(t,m){return t+(Math.round(+m.kal)||0)},0)}
-function goals(){var p=D.profile||{},pk=planKcal();return {su:p.su_hedef||SU_DEF,kal:pk>0?pk:(p.kal_hedef||KAL_DEF),plan:pk>0}}
+function estKcal(){
+ var p=D.profile||{},h=+p.boy,ms=D.meas.filter(function(r){return r.kilo!=null}),w=ms.length?+ms[ms.length-1].kilo:+p.kilo;
+ if(!(h>=120&&h<=230)||!(w>=30&&w<=300))return 0;
+ var a=+p.yas>=14&&+p.yas<=90?+p.yas:30,sx=p.cinsiyet==='E'?5:p.cinsiyet==='K'?-161:-78;
+ var t=(10*w+6.25*h-5*a+sx)*1.375,bmi=w/Math.pow(h/100,2);
+ t+=bmi>=30?-500:bmi>=25?-350:bmi<18.5?300:0;
+ return Math.max(1400,Math.min(4000,Math.round(t/10)*10));
+}
+function goals(){var p=D.profile||{},pk=planKcal(),es=(pk>0||p.kal_hedef)?0:estKcal();return {su:p.su_hedef||SU_DEF,kal:pk>0?pk:(p.kal_hedef||es||KAL_DEF),plan:pk>0,est:es>0}}
 function pct(a,b){return Math.max(0,Math.min(100,Math.round(a*100/b)))}
 function remGet(){var v={};try{v=JSON.parse(localStorage.getItem('hifit_rem'))||{}}catch(e){}return {su:v.su!==false,kal:v.kal!==false,ders:v.ders!==false,paket:v.paket!==false,hafta:v.hafta!==false}}
 function remSet(v){try{localStorage.setItem('hifit_rem',JSON.stringify(v))}catch(e){}}
@@ -1114,7 +1122,7 @@ function vTrack(){
   '<div class="quick" style="margin-bottom:10px"><button data-go="food">Yemek ekle</button><button data-go="sport">Spor ekle</button></div>'+
   '<div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
  h+=macroCard();
- h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"'+(g.plan?' readonly style="opacity:.6"':'')+'><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">'+(g.plan?'Kalori hedefin antrenörünün hazırladığı beslenme listesinden gelir ('+g.kal+' kcal). Su hedefini buradan değiştirebilirsin.':'Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.')+'</p></div>';
+ h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"'+(g.plan?' readonly style="opacity:.6"':'')+'><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">'+(g.plan?'Kalori hedefin antrenörünün hazırladığı beslenme listesinden gelir ('+g.kal+' kcal). Su hedefini buradan değiştirebilirsin.':(g.est?'Kalori hedefin boy, kilo ve vücut kitle indeksine göre tahmin edildi (yaş ve cinsiyet girersen daha doğru olur: Vücut Hesaplayıcı). Antrenörün sana özel hedef verirse buradan güncelle.':'Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.'))+'</p></div>';
 
  var days=D.logs.slice().sort(function(a,b){return a.gun<b.gun?1:-1}).slice(0,7);
  if(days.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+days.map(function(x){return '<div class="hrow"><span>'+pd(x.gun).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'numeric'})+'</span><span>'+x.su_ml+' ml</span><span>'+x.kalori+' kcal</span></div>'}).join('')+'</div>';

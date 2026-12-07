@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796651910,NATIVE_L=4;
+var BUNDLED_V=1796652111,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -101,6 +101,7 @@ svg{display:block}
 .ex h4 svg{width:30px;height:30px;color:var(--accent)}
 .stats{display:flex;justify-content:space-between;margin:6px 0 10px;color:var(--muted);font-size:14px}
 .stats b{color:var(--text);font-size:24px;font-weight:600;margin-right:3px}
+.ex.dn{background:var(--soft);border-color:var(--accent)}.ex.dn .in{border-color:var(--accent)}.ex.dn h4{color:var(--accent)}.ex.pt .in{border-color:#c9a227}.okb{font-size:13px;font-weight:700;color:var(--ink);background:var(--accent);border-radius:999px;padding:4px 10px;font-family:inherit;letter-spacing:0;text-transform:none}.okb.p{background:#c9a227}
 .wrow{display:flex;align-items:center;gap:6px;margin-top:10px}.wrow small{color:var(--muted);margin-right:4px}.wrow b{flex:1;text-align:center;font-size:17px}.wrow button{padding:8px 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-size:13px;font-weight:600}.last{color:var(--accent);font-size:13px;margin:8px 0 0}
 .sets{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .sets button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:var(--surface2)}
@@ -412,19 +413,20 @@ function vMeasure(){
  return h;
 }
 
+function exDone(name,k){if(name==='Isınma')return state.done[k]||0;var t=todayS();return D.wl.filter(function(x){return x.gun===t&&x.egzersiz===name}).length}
 function vProgram(){
  if(!D.days.length)return emptyV('card','Program kartın henüz hazır değil','Antrenörün program atayınca burada görünür.');
  var d=D.days[state.day]||D.days[0],tot=0,dn=0;
- d.ex.forEach(function(e,i){tot+=e[1];dn+=Math.min(state.done[state.day+'-'+i]||0,e[1])});
+ d.ex.forEach(function(e,i){tot+=e[1];dn+=Math.min(exDone(e[0],state.day+'-'+i),e[1])});
  var h='<div class="days">'+D.days.map(function(x,i){return '<button class="'+(i===state.day?'on':'')+'" data-a="day" data-i="'+i+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
  if(!d.ex.length)return h+emptyV('dumb','Bu günde egzersiz yok','Dinlenme günü olabilir.');
  h+='<button class="start'+(state.running?' run':'')+'" data-a="run">'+(state.running?'Egzersizi bitir':'Egzersize Başlayın')+'</button>';
  if(state.running)h+='<div class="prog"><i style="width:'+Math.round(dn/(tot||1)*100)+'%"></i></div>';
  h+=d.ex.map(function(e,i){
-  var k=state.day+'-'+i,c=state.done[k]||0,sets='';
+  var k=state.day+'-'+i,c=exDone(e[0],k),sets='',full=c>=e[1],part=c>0&&!full;
   var lw=lastOf(e[0]),wv=state.wt&&state.wt[e[0]]!==undefined?state.wt[e[0]]:(lw?+lw.kg:'');
   if(state.running){sets=(e[0]==='Isınma'?'':'<div class="wrow"><small>Ağırlık</small><button data-a="pw" data-n="'+esc(e[0])+'" data-d="-5">−5</button><button data-a="pw" data-n="'+esc(e[0])+'" data-d="-2.5">−2,5</button><b>'+(wv===''?'–':fm(wv)+' kg')+'</b><button data-a="pw" data-n="'+esc(e[0])+'" data-d="2.5">+2,5</button><button data-a="pw" data-n="'+esc(e[0])+'" data-d="5">+5</button></div>')+'<div class="sets">';for(var s=0;s<e[1];s++)sets+='<button class="'+(s<c?'done':'')+'" data-a="set" data-k="'+k+'" data-s="'+s+'" aria-label="Set '+(s+1)+'">'+(s+1)+'</button>';sets+='</div>'}
-  return '<div class="ex"><div class="in"><h4>'+esc(e[0])+ic('play')+'</h4><div class="stats"><span><b>'+e[1]+'</b>SET</span><span><b>'+e[2]+'</b>TEKRAR</span><span><b>'+e[3]+'</b>DİNLENME</span></div>'+(lw&&!state.running?'<p class="last">Son: '+fm(+lw.kg)+' kg × '+lw.tekrar+'</p>':'')+sets+'</div></div>';
+  return '<div class="ex'+(full?' dn':part?' pt':'')+'"><div class="in"><h4>'+esc(e[0])+(full?'<span class="okb">✓ Yapıldı</span>':part?'<span class="okb p">'+c+'/'+e[1]+' set</span>':ic('play'))+'</h4><div class="stats"><span><b>'+e[1]+'</b>SET</span><span><b>'+e[2]+'</b>TEKRAR</span><span><b>'+e[3]+'</b>DİNLENME</span></div>'+(lw&&!state.running?'<p class="last">Son: '+fm(+lw.kg)+' kg × '+lw.tekrar+'</p>':'')+sets+'</div></div>';
  }).join('');
  return h;
 }
@@ -984,41 +986,12 @@ document.addEventListener('click',function(e){
  else if(a==='run'){state.running=!state.running;if(!state.running)toast('Antrenman tamamlandı. Eline sağlık!');render()}
  else if(a==='pw'){state.wt=state.wt||{};var nm1=el.dataset.n,l2=lastOf(nm1),cur=state.wt[nm1]!==undefined?state.wt[nm1]:(l2?+l2.kg:0);state.wt[nm1]=Math.max(0,Math.round((+cur+ +el.dataset.d)*10)/10);render()}
  else if(a==='set'){
-  var k=el.dataset.k,s2=+el.dataset.s,old=state.done[k]||0,nw=(old===s2+1)?s2:s2+1,ex2=D.days[state.day].ex[+k.split('-')[1]],nm2=ex2[0];
-  state.wt=state.wt||{};var l3=lastOf(nm2),w2=state.wt[nm2]!==undefined?state.wt[nm2]:(l3?+l3.kg:0);
+  var k=el.dataset.k,s2=+el.dataset.s,ex2=D.days[state.day].ex[+k.split('-')[1]],nm2=ex2[0],old=exDone(nm2,k),nw=(old===s2+1)?s2:s2+1;
   if(nm2==='Isınma'){state.done[k]=nw;render();return}
-  state.done[k]=nw;var reps=parseInt(ex2[2],10)||10;
-  if(nw>old){var rows=[];for(var q2=old;q2<nw;q2++)rows.push({member_id:state.me.id,gun:todayS(),egzersiz:nm2,kg:w2,tekrar:reps});state.wt[nm2]=w2;render();act(async function(){var r=await sb.from('workout_logs').insert(rows).select();if(r.error)throw r.error},null)}
-  else{var tl=D.wl.filter(function(x){return x.gun===todayS()&&x.egzersiz===nm2});var lastR=tl[tl.length-1];render();if(lastR)act(async function(){var r=await sb.from('workout_logs').delete().eq('id',lastR.id);if(r.error)throw r.error},null)}
+  state.wt=state.wt||{};var l3=lastOf(nm2),w2=state.wt[nm2]!==undefined?state.wt[nm2]:(l3?+l3.kg:0),reps=parseInt(ex2[2],10)||10,td0=todayS();
+  if(nw>old){var rows=[];for(var q2=old;q2<nw;q2++)rows.push({member_id:state.me.id,gun:td0,egzersiz:nm2,kg:w2,tekrar:reps});state.wt[nm2]=w2;rows.forEach(function(r0){D.wl.push(Object.assign({id:'tmp'+Math.random()},r0))});render();act(async function(){var r=await sb.from('workout_logs').insert(rows).select();if(r.error)throw r.error},null)}
+  else{var tl=D.wl.filter(function(x){return x.gun===td0&&x.egzersiz===nm2}),lastR=tl[tl.length-1];if(lastR){D.wl=D.wl.filter(function(x){return x!==lastR});render();if(!/^tmp/.test(String(lastR.id)))act(async function(){var r=await sb.from('workout_logs').delete().eq('id',lastR.id);if(r.error)throw r.error},null)}}
  }
- else if(a==='pk'){state.pk=el.dataset.k;render();view.scrollTop=0}
- else if(a==='pkback'){state.pk=null;render()}
- else if(a==='info'){state.draft=el.dataset.n+' paketi hakkında bilgi almak istiyorum.';go('ask')}
- else if(a==='cancel'){act(async function(){var r=await sb.rpc('cancel_lesson',{lesson_id:id});if(r.error)throw r.error},'Ders iptal edildi')}
- else if(a==='book'){act(async function(){var r=await sb.rpc('book_lesson',{lesson_id:id});if(r.error)throw r.error},'Dersin ayrıldı')}
- else if(a==='cg'){var c0=readCalc();c0.g=el.dataset.k;c0.res=null;render()}
- else if(a==='docalc'){var c1=readCalc();c1.res=bodyCalc(c1);render()}
- else if(a==='savecalc'){var c2=readCalc(),r2=bodyCalc(c2);if(r2.err){toast(r2.err);return}act(async function(){var r=await sb.from('profiles').update({cinsiyet:c2.g,yas:Math.round(c2.yas),boy:Math.round(c2.boy),kilo:c2.kilo,boyun:c2.boyun,bel:c2.bel,kalca:c2.g==='K'?c2.kalca:null}).eq('id',state.me.id).select();if(r.error)throw r.error;var m=await sb.from('measurements').insert({member_id:state.me.id,tarih:todayS(),kilo:c2.kilo,yag:+r2.bf.toFixed(1),kas:+r2.kas.toFixed(1)});if(m.error)throw m.error},'Ölçümlerine kaydedildi')}
- else if(a==='calgoal'){var r3=bodyCalc(readCalc());if(r3.err){toast(r3.err);return}act(async function(){var r=await sb.from('profiles').update({kal_hedef:Math.round(r3.tdee/10)*10}).eq('id',state.me.id).select();if(r.error)throw r.error},'Kalori hedefin güncellendi')}
- else if(a==='fpick'){state.fsel=+el.dataset.i;state.fg=String(FOODS[state.fsel][5]);render()}
- else if(a==='stepson'){stepsSync(true).then(function(){render()})}
- else if(a==='fweb'){var qq=state.fq;toast('İnternette aranıyor…');offSearch(qq).then(function(l){if(l===null){toast('İnternete bağlanılamadı');return}state.fweb={q:qq,l:l};var fl=$('#fl');if(fl)fl.innerHTML=foodList()})}
- else if(a==='fwpick'){var wf=state.fweb&&state.fweb.l[+el.dataset.i];if(wf){FOODS.push(wf);state.fsel=FOODS.length-1;state.fg=String(wf[5]);render()}}
- else if(a==='fcust'){state.fcust=true;render()}
- else if(a==='fcback'){state.fcust=false;render()}
- else if(a==='fcsave'){var nm=($('#cn').value||'').trim(),k1=num($('#cc1').value),pp=num($('#cp').value)||0,kk=num($('#ck1').value)||0,yy=num($('#cy1').value)||0,gg2=num($('#cg').value)||100;if(!nm||!(k1>=0)||$('#cc1').value===''){toast('Ad ve kaloriyi yaz');return}var nf=[nm,Math.round(k1),pp,kk,yy,gg2,'1 porsiyon'];FOODS.push(nf);MYF.push(nf);try{localStorage.setItem('hifit_myfoods',JSON.stringify(MYF))}catch(e){}state.fcust=false;state.fcu=null;state.fsel=FOODS.length-1;state.fg=String(gg2);render()}
- else if(a==='fback'){state.fsel=null;render()}
- else if(a==='fscan'){openScan('Barkod tara',async function(code){toast('Ürün aranıyor…');var f=await offLookup(code);if(!f){toast('Ürün bulunamadı. Yemeği listeden seç');return}FOODS.push(f);state.fsel=FOODS.length-1;state.fg=String(f[5]);render()})}
- else if(a==='fport'){state.fg=String(FOODS[state.fsel][5]);render()}
- else if(a==='faddf'){var ff=FOODS[state.fsel],gg=num($('#fg').value);if(!(gg>0&&gg<=5000)){toast('Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:todayS(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
- else if(a==='fdel'){var fx=D.fl.filter(function(x){return String(x.id)===String(id)})[0];if(fx)addLog('kalori',-fx.kcal,async function(){var r=await sb.from('food_logs').delete().eq('id',id);if(r.error)throw r.error})}
- else if(a==='addsport'){var sx=state.sp||{i:0,d:''},sd=num($('#sd').value),sa=+$('#sa').value;if(!(sd>0&&sd<=1440)){toast('Süreyi dakika olarak gir');return}state.sp={i:sa,d:''};act(async function(){var r=await sb.from('activity_logs').insert({member_id:state.me.id,gun:todayS(),tur:ACTS[sa][0],dakika:Math.round(sd),kcal:Math.round(ACTS[sa][1]*wkg()*sd/60)}).select();if(r.error)throw r.error},'Spor eklendi')}
- else if(a==='sdel'){act(async function(){var r=await sb.from('activity_logs').delete().eq('id',id);if(r.error)throw r.error},'Silindi')}
- else if(a==='wopen'){state.wf=state.wf||{};var ok=el.dataset.k;state.wf.o=(state.wf.o===undefined?(state.wf.e?'':'e'):state.wf.o)===ok?'':ok;render()}
- else if(a==='wsel'){var wn=el.dataset.n,l1=lastOf(wn);state.wf=state.wf||{};state.wf.e=wn;if(l1){state.wf.k=String(+l1.kg);state.wf.r=String(l1.tekrar)}else if(!state.wf.r){state.wf.r='10'}state.wf.o=state.wf.k?'':'k';render()}
- else if(a==='wkadj'){state.wf=state.wf||{};var k1=Math.max(0,Math.round((num($('#wk').value)||0)*10+el.dataset.d*10)/10);state.wf.k=String(k1);$('#wk').value=String(k1).replace('.',',')}
- else if(a==='wradj'){state.wf=state.wf||{};var r1=Math.max(0,Math.round((parseInt($('#wr').value,10)||0)+ +el.dataset.d));state.wf.r=String(r1);$('#wr').value=String(r1)}
- else if(a==='wrset'){state.wf=state.wf||{};$('#wr').value=el.dataset.n;state.wf.r=el.dataset.n}
  else if(a==='addset'){var f0=state.wf=state.wf||{},nm=($('#we')?$('#we').value:f0.e||'').trim(),kg0=num($('#wk')?$('#wk').value:f0.k),rp=parseInt($('#wr')?$('#wr').value:f0.r,10);if(!nm){toast('Egzersiz adını yaz');return}if(kg0===null||kg0<0||kg0>1000){toast('Ağırlığı kontrol et');return}if(!(rp>0&&rp<=1000)){toast('Tekrar sayısını gir');return}f0.e=nm;f0.k=String(kg0);f0.r=String(rp);f0.o='';act(async function(){var r=await sb.from('workout_logs').insert({member_id:state.me.id,gun:todayS(),egzersiz:nm,kg:kg0,tekrar:rp}).select();if(r.error)throw r.error},'Set eklendi')}
  else if(a==='delset'){act(async function(){var r=await sb.from('workout_logs').delete().eq('id',id);if(r.error)throw r.error},'Set silindi')}
  else if(a==='wx'){state.wx=el.dataset.k;render()}

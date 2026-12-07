@@ -63,7 +63,7 @@ textarea.in{font:inherit;color:var(--text)}
 .who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
 .av{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--surface2);flex:none}
 .sec{flex:1;overflow-y:auto;padding:24px 28px 40px}
-.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.hfig{background:#161616;border-radius:12px;padding:8px;margin:10px 0}.hst{margin:8px 0 8px 18px;padding:0;line-height:1.5}.hip{color:var(--accent);font-size:13px}details summary{cursor:pointer;color:var(--accent);margin-bottom:8px}.hday{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}.hex{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:4px 0;font-size:14px}.hex a{color:var(--text);text-decoration:none}.hex span{color:var(--muted)}
+.pimg{aspect-ratio:4/3;background:#161616;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-bottom:10px;color:var(--accent);font-size:40px;font-weight:700}.pimg img{width:100%;height:100%;object-fit:cover}.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}.hfig{background:#161616;border-radius:12px;padding:8px;margin:10px 0}.hst{margin:8px 0 8px 18px;padding:0;line-height:1.5}.hip{color:var(--accent);font-size:13px}details summary{cursor:pointer;color:var(--accent);margin-bottom:8px}.hday{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}.hex{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:4px 0;font-size:14px}.hex a{color:var(--text);text-decoration:none}.hex span{color:var(--muted)}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
@@ -2878,6 +2878,7 @@ HF_EX.forEach(function(e){if(e.id!=='warm'&&lib.indexOf(e.ad)<0)lib.push(e.ad)})
 var tpl=[{n:'Gün 1 Göğüs/Omuz',ex:[['Isınma',1,15,30],['Dumbbell bench press',4,12,30],['Chest fly makinesi',4,12,30],['Omuz press',4,10,45]]},{n:'Gün 2 Sırt',ex:[['Lat pulldown',4,12,30],['Barbell row',4,10,45],['Face pull',3,15,30]]},{n:'Gün 3 Bacak',ex:[['Squat',4,10,60],['Leg press',4,12,45],['Leg curl',3,15,30]]}];
 
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
+var products=[];
 async function loadAll(){
  var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('club_info').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []})]);
  var pr=a[0];
@@ -2895,8 +2896,10 @@ async function loadAll(){
  gymCode='';try{var gc=await sb.rpc('today_gym_code');gymCode=gc&&gc.data||''}catch(e){}
  photos=a[8];purl={};
  if(photos.length){try{var su=await sb.storage.from('progress').createSignedUrls(photos.slice(-300).map(function(x){return x.path}),3600);(su.data||[]).forEach(function(x){if(x.signedUrl)purl[x.path]=x.signedUrl})}catch(e){}}
+products=[];try{products=(await q('products','id')).map(function(p){return {id:p.id,kat:p.kat,ad:p.ad,a:p.aciklama||'',f:p.fiyat,foto:p.foto||'',stok:p.stokta,on:p.aktif}})}catch(e){}
  ann=a[7].map(function(x){return {t:x.baslik,b:x.metin,h:x.hedef,n:(x.alicilar||[]).length,z:ago(x.created_at)}});
 }
+function shrinkImg(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Resim işlenemedi'))},'image/jpeg',.85)};im.onerror=function(){rej(new Error('Resim açılamadı'))};im.src=u})}
 async function refresh(){try{await loadAll()}catch(e){toast('Veri yüklenemedi: '+(e.message||e))}render()}
 async function act(fn,ok){try{await fn();await loadAll();if(ok)toast(ok)}catch(e){console.error(e);toast('Hata: '+(e.message||e))}render()}
 async function upd(t,vals,col,val){var r=await sb.from(t).update(vals).eq(col,val).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Bu işlem için yetkin yok')}
@@ -3076,8 +3079,25 @@ function sDuyuru(){
  return '<div class="grid2"><form class="card" data-f="ann"><h3>Yeni duyuru</h3><label class="lab" for="at">Başlık</label><input class="in" style="width:100%;margin-bottom:12px" id="at" name="t" required maxlength="60"><label class="lab" for="ab">Mesaj</label><textarea class="in" id="ab" name="b" required maxlength="240" style="margin-bottom:12px"></textarea><label class="lab" for="ah">Kime</label><select class="in" style="width:100%;margin-bottom:14px" id="ah" name="h">'+tg.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select><button class="b">Duyuruyu gönder</button></form>'+
  '<div class="card"><h3>Uygulamada nasıl görünür</h3><div class="notif"><div class="av">H</div><div><b>HiFİT</b><div style="margin-top:2px" id="pvt">Başlık burada görünür</div><small style="color:var(--muted)" id="pvb">Mesaj metni burada görünür.</small></div></div><h3 style="margin-top:20px">Gönderilenler</h3>'+(ann.length?ann.map(function(a){return '<div class="row"><div><b>'+esc(a.t)+'</b><small>'+esc(a.h)+' · '+a.n+' kişi · '+a.z+'</small></div></div>'}).join(''):'<div class="empty">Henüz duyuru yok.</div>')+'</div></div>';
 }
+var PT_TABS=[['paket','Paketler'],['supplement','Supplement'],['esya','Eşya']];
+function ptabs(){return '<div class="tabs">'+PT_TABS.map(function(t){return '<button class="'+((S.pt||'paket')===t[0]?'on':'')+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'}
+function sVitrin(kat){
+ var nm=kat==='supplement'?'Supplement':'Eşya',l=products.filter(function(p){return p.kat===kat});
+ var h='<p style="color:var(--muted);margin:0 0 14px">Vitrin: üyeler bu ürünleri uygulamada görür. Sipariş yok, ürünler salondan teslim alınır.</p>'+
+ '<form class="card" data-f="addprod" style="margin-bottom:14px"><h3>Yeni '+nm.toLowerCase()+' ürünü</h3><div class="f"><div><label class="lab" for="vn">Ürün adı</label><input class="in" id="vn" name="ad" required></div><div><label class="lab" for="vf">Fiyat (₺)</label><input class="in" id="vf" name="f" type="number" min="0" required></div><div><label class="lab" for="va">Açıklama</label><input class="in" id="va" name="a" placeholder="Örn. 2 kg, çikolata aromalı"></div><div><button class="b" style="width:100%">Ekle</button></div></div></form>';
+ if(!l.length)return h+'<div class="empty">Henüz ürün yok. Yukarıdan ekle, üyeler vitrinde görür.</div>';
+ return h+'<div class="tg">'+l.map(function(p){return '<div class="card"><div class="pimg">'+(p.foto?'<img src="'+esc(p.foto)+'" alt="'+esc(p.ad)+'">':'<span>'+esc((p.ad||'?').charAt(0).toUpperCase())+'</span>')+'</div>'+
+  '<label class="lab">Fotoğraf</label><input type="file" accept="image/*" data-c="pfoto" data-id="'+p.id+'" style="margin-bottom:8px">'+
+  '<label class="lab">Ürün adı</label><input class="in" style="width:100%;margin-bottom:8px" data-c="pname" data-id="'+p.id+'" value="'+esc(p.ad)+'">'+
+  '<label class="lab">Açıklama</label><input class="in" style="width:100%;margin-bottom:8px" data-c="pdesc" data-id="'+p.id+'" value="'+esc(p.a)+'">'+
+  '<label class="lab">Fiyat (₺)</label><input class="in" style="width:100%;margin-bottom:10px" type="number" min="0" data-c="pprice2" data-id="'+p.id+'" value="'+p.f+'">'+
+  '<div class="row"><div>Stokta</div><button class="sw'+(p.stok?' on':'')+'" data-a="prstok" data-id="'+p.id+'" aria-label="Stokta"></button></div>'+
+  '<div class="row"><div>Vitrinde göster</div><button class="sw'+(p.on?' on':'')+'" data-a="prtog" data-id="'+p.id+'" aria-label="Vitrinde göster"></button></div>'+
+  '<div class="tools" style="margin:10px 0 0"><button class="d sm" data-a="prdel" data-id="'+p.id+'">Ürünü sil</button></div></div>'}).join('')+'</div>';
+}
 function sPaketler(){
- var h='<form class="card" data-f="addpkg" style="margin-bottom:14px"><h3>Yeni paket</h3><div class="f"><div><label class="lab" for="pk">Kategori</label><select class="in" id="pk" name="k"><option>Uzaktan</option><option>Birebir</option><option>Masaj</option></select></div><div><label class="lab" for="pn">Paket adı</label><input class="in" id="pn" name="ad" required></div><div><label class="lab" for="pf">Fiyat (₺)</label><input class="in" id="pf" name="f" type="number" min="0" required></div><div><button class="b" style="width:100%">Ekle</button></div></div></form><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">';
+ if(S.pt==='supplement'||S.pt==='esya')return ptabs()+sVitrin(S.pt);
+ var h=ptabs()+'<form class="card" data-f="addpkg" style="margin-bottom:14px"><h3>Yeni paket</h3><div class="f"><div><label class="lab" for="pk">Kategori</label><select class="in" id="pk" name="k"><option>Uzaktan</option><option>Birebir</option><option>Masaj</option></select></div><div><label class="lab" for="pn">Paket adı</label><input class="in" id="pn" name="ad" required></div><div><label class="lab" for="pf">Fiyat (₺)</label><input class="in" id="pf" name="f" type="number" min="0" required></div><div><button class="b" style="width:100%">Ekle</button></div></div></form><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">';
  ['Uzaktan','Birebir','Masaj'].forEach(function(k){h+='<div class="card"><h3>'+k+'</h3>'+packages.map(function(p){return p.k===k?'<div class="row"><div>'+esc(p.ad)+'</div><div style="display:flex;gap:10px;align-items:center"><input class="in" style="width:96px;padding:7px 9px" type="number" min="0" data-c="price" data-id="'+p.id+'" value="'+p.f+'" aria-label="'+esc(p.ad)+' fiyatı"><button class="sw'+(p.on?' on':'')+'" data-a="ptog" data-id="'+p.id+'" aria-label="'+(p.on?'Kapat':'Aç')+'"></button></div></div>':''}).join('')+'</div>'});
  return h+'</div><p style="color:var(--muted);font-size:13px;margin-top:10px">Kapalı paketler uygulamada görünmez.</p>';
 }
@@ -3180,6 +3200,10 @@ document.addEventListener('click',function(e){
  else if(a==='saveprog'){var mid=S.pm;act(async function(){var r=await sb.from('programs').upsert({member_id:mid,days:prog(mid),updated_at:new Date().toISOString()},{onConflict:'member_id'}).select();if(r.error)throw r.error;S.dirty=false},mem(mid).ad+' için program kaydedildi')}
  else if(a==='dell'){act(function(){return del('lessons','id',id)},'Ders silindi')}
  else if(a==='th'){S.th=id;var t=threads.filter(function(x){return x.mid===id})[0];if(t&&t.un){act(async function(){var r=await sb.from('messages').update({okundu:true}).eq('member_id',id).eq('gonderen','member');if(r.error)throw r.error})}else render()}
+ else if(a==='ptab'){S.pt=el.dataset.v;render()}
+ else if(a==='prstok'){var pr1=products.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('products',{stokta:!pr1.stok},'id',id)})}
+ else if(a==='prtog'){var pr2=products.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('products',{aktif:!pr2.on},'id',id)})}
+ else if(a==='prdel'){if(window.confirm('Bu ürün silinsin mi?'))act(function(){return del('products','id',id)},'Ürün silindi')}
  else if(a==='ptog'){var pk=packages.filter(function(p){return String(p.id)===id})[0];act(function(){return upd('packages',{aktif:!pk.on},'id',id)})}
  else if(a==='paid'){act(function(){return upd('payments',{durum:'Ödendi'},'id',id)},'Ödeme alındı olarak işaretlendi')}
  else if(a==='deltr'){act(function(){return upd('profiles',{rol:'member'},'id',id)},'Ekipten çıkarıldı')}
@@ -3197,6 +3221,10 @@ document.addEventListener('change',function(e){
  else if(c==='dayname'){prog(S.pm)[S.pd].n=el.value.trim()||'Gün';S.dirty=true;render()}
  else if(c==='ex'){prog(S.pm)[S.pd].ex[i][+el.dataset.k]=Math.max(0,parseInt(el.value,10)||0);S.dirty=true}
  else if(c==='lmem'){act(function(){return upd('lessons',{member_id:el.value||null},'id',id)},'Ders güncellendi')}
+ else if(c==='pname'){act(function(){return upd('products',{ad:el.value.trim()||'Ürün'},'id',id)},'Kaydedildi')}
+ else if(c==='pdesc'){act(function(){return upd('products',{aciklama:el.value.trim()},'id',id)},'Kaydedildi')}
+ else if(c==='pprice2'){act(function(){return upd('products',{fiyat:Math.max(0,parseInt(el.value,10)||0)},'id',id)},'Fiyat güncellendi')}
+ else if(c==='pfoto'){var fl=el.files&&el.files[0];if(fl)act(async function(){var b=await shrinkImg(fl),path='p'+id+'.jpg',u=await sb.storage.from('shop').upload(path,b,{upsert:true,contentType:'image/jpeg'});if(u.error)throw u.error;var url=sb.storage.from('shop').getPublicUrl(path).data.publicUrl+'?v='+Date.now();await upd('products',{foto:url},'id',id)},'Fotoğraf yüklendi')}
  else if(c==='price'){act(function(){return upd('packages',{fiyat:Math.max(0,parseInt(el.value,10)||0)},'id',id)},'Fiyat güncellendi')}
  else if(el.id==='yp'){var o=el.options[el.selectedIndex];document.getElementById('yt').value=o.dataset.f||''}
 });
@@ -3222,6 +3250,7 @@ document.addEventListener('submit',async function(e){
  else if(k==='addlesson'){act(function(){return ins('lessons',{tarih:d.tarih,saat:d.saat,trainer_id:d.ant,tur:d.tur})},'Ders saati açıldı')}
  else if(k==='reply'){var t=d.t.trim();if(!t)return;act(function(){return ins('messages',{member_id:S.th,gonderen:'staff',metin:t,okundu:true})})}
  else if(k==='ann'){var r2=recips(d.h);if(!r2.length){toast('Gönderilecek üye yok');return}act(function(){return ins('announcements',{baslik:d.t.trim(),metin:d.b.trim(),hedef:d.h,alicilar:r2.map(function(m){return m.id})})},r2.length+' üyeye duyuru gönderildi')}
+ else if(k==='addprod'){act(function(){return ins('products',{kat:S.pt,ad:d.ad.trim(),fiyat:Math.max(0,parseInt(d.f,10)||0),aciklama:(d.a||'').trim(),stokta:true,aktif:true})},'Ürün eklendi')}
  else if(k==='addpkg'){act(function(){return ins('packages',{kategori:d.k,ad:d.ad.trim(),fiyat:Math.max(0,parseInt(d.f,10)||0),aktif:true})},'Paket eklendi')}
  else if(k==='addpay'){if(!d.mid){toast('Önce üye gerekli');return}act(function(){return ins('payments',{member_id:d.mid,paket:d.paket,tutar:Math.max(0,parseInt(d.tutar,10)||0),durum:d.durum})},'Ödeme eklendi')}
  else if(k==='addtr'){if(!d.id){toast('Üye seçilmedi');return}act(function(){return upd('profiles',{rol:d.rol,uzmanlik:d.uz.trim()},'id',d.id)},'Ekibe alındı')}

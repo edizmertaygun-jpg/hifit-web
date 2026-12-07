@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <script>
-var BUNDLED_V=1796654202,NATIVE_L=4;
+var BUNDLED_V=1796657408,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -102,7 +102,7 @@ svg{display:block}
 .stats{display:flex;justify-content:space-between;margin:6px 0 10px;color:var(--muted);font-size:14px}
 .stats b{color:var(--text);font-size:24px;font-weight:600;margin-right:3px}
 .ex.dn{background:var(--soft);border-color:var(--accent)}.ex.dn .in{border-color:var(--accent)}.ex.dn h4{color:var(--accent)}.ex.pt .in{border-color:#c9a227}.okb{font-size:13px;font-weight:700;color:var(--ink);background:var(--accent);border-radius:999px;padding:4px 10px;font-family:inherit;letter-spacing:0;text-transform:none}.okb.p{background:#c9a227}
-.hfig{background:#161616;border-radius:12px;padding:6px;margin:10px 0}.hst{margin:6px 0 10px 20px;padding:0;line-height:1.55;font-size:15px}.hst li{margin-bottom:4px}.hip{color:var(--accent);font-size:14px;line-height:1.5;background:var(--soft);border-radius:10px;padding:10px 12px}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prd{background:var(--surface);border-radius:16px;overflow:hidden}.prd img,.prd .ph{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#1a1a1a}.prd .ph{display:grid;place-items:center;color:var(--accent);font-size:38px;font-weight:700}.prd .tx{padding:10px 12px 12px}.prd b{display:block;font-size:15px;line-height:1.3}.prd small{display:block;color:var(--muted);margin:4px 0;line-height:1.4;font-size:12px}.prd .pr{color:var(--accent);font-weight:700;font-size:17px;margin-top:4px}.prd .okp{font-size:11px;color:var(--muted)}.prd .sold{font-size:12px;color:#ff8a65;font-weight:600}.hfig{background:#161616;border-radius:12px;padding:6px;margin:10px 0}.hst{margin:6px 0 10px 20px;padding:0;line-height:1.55;font-size:15px}.hst li{margin-bottom:4px}.hip{color:var(--accent);font-size:14px;line-height:1.5;background:var(--soft);border-radius:10px;padding:10px 12px}
 .wrow{display:flex;align-items:center;gap:6px;margin-top:10px}.wrow small{color:var(--muted);margin-right:4px}.wrow b{flex:1;text-align:center;font-size:17px}.wrow button{padding:8px 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-size:13px;font-weight:600}.last{color:var(--accent);font-size:13px;margin:8px 0 0}
 .sets{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .sets button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:var(--surface2)}
@@ -667,7 +667,7 @@ function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 
 function av(n,u,st){return u?'<div class="av im" style="background-image:url(\''+esc(u)+'\');'+(st||'')+'" role="img" aria-label="'+esc(n)+'"></div>':'<div class="av"'+(st?' style="'+st+'"':'')+'>'+init(n)+'</div>'}
 var state={view:'boot',mode:'in',err:'',email:'',ad:'',screen:'home',stack:[],day:0,running:false,done:{},meas:'kilo',pk:null,light:false,coach:'',draft:'',me:null};
-var D={fl:[],al:[],wl:[],meals:[],club:{},cks:[],logs:[],photos:[],purl:{},profile:null,coaches:[],packages:[],days:[],meas:[],lessons:[],pays:[],notes:[],msgs:[]};
+var D={products:[],fl:[],al:[],wl:[],meals:[],club:{},cks:[],logs:[],photos:[],purl:{},profile:null,coaches:[],packages:[],days:[],meas:[],lessons:[],pays:[],notes:[],msgs:[]};
 var $=function(s){return document.querySelector(s)};
 var view=$('#view'),top=$('#top'),tabs=$('#tabs'),toastEl=$('#toast'),tt;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('on')},2400)}
@@ -678,10 +678,11 @@ function seenSet(v){try{localStorage.setItem('hifit_seen',v)}catch(e){}}
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
 async function loadAll(){
  var uid=state.me.id;
- var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('food_logs','created_at').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []})]);
+ var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('food_logs','created_at').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []}),q('products','id').catch(function(){return []})]);
  var name={};a[0].forEach(function(p){name[p.id]=p.ad||p.email});
  D.profile=a[0].filter(function(p){return p.id===uid})[0]||D.profile;
  D.coaches=a[0].filter(function(p){return p.rol!=='member'}).map(function(p){return {id:p.id,ad:p.ad||p.email,uz:p.uzmanlik||'Antrenör',img:p.avatar_url||''}});
+ D.products=(a[16]||[]).filter(function(p){return p.aktif}).map(function(p){return {id:p.id,kat:p.kat,ad:p.ad,a:p.aciklama||'',f:p.fiyat,foto:p.foto||'',stok:p.stokta}});
  D.packages=a[1].filter(function(p){return p.aktif}).map(function(p){return {id:p.id,k:p.kategori,ad:p.ad,f:p.fiyat}});
  var pr=a[2].filter(function(p){return p.member_id===uid})[0];D.days=pr&&pr.days?pr.days:[];
  D.meas=a[3].filter(function(r){return r.member_id===uid});
@@ -806,7 +807,17 @@ function vProgram(){
 }
 
 function cats(){var o={};D.packages.forEach(function(p){(o[p.k]=o[p.k]||[]).push(p)});return o}
+function vShop(kat){
+ var l=D.products.filter(function(p){return p.kat===kat});
+ if(!l.length)return emptyV('arm','Vitrinde ürün yok','Salon ürün eklediğinde burada görünür.');
+ return '<p class="hint" style="margin:0 0 12px">Ürünler salondan teslim alınır. Fiyat ve stok için salona sorabilirsin.</p><div class="shop">'+l.map(function(p){return '<div class="prd">'+(p.foto?'<img src="'+esc(p.foto)+'" alt="'+esc(p.ad)+'" loading="lazy">':'<div class="ph">'+esc((p.ad||'?').charAt(0).toUpperCase())+'</div>')+'<div class="tx"><b>'+esc(p.ad)+'</b>'+(p.a?'<small>'+esc(p.a)+'</small>':'')+'<div class="pr">'+tl(p.f)+'</div>'+(p.stok===false?'<span class="sold">Tükendi</span>':'<span class="okp">Salondan teslim</span>')+'</div></div>'}).join('')+'</div>';
+}
+function ptabsV(){var t=state.pt||'paket';return '<div class="seg">'+[['paket','Paketler'],['supplement','Supplement'],['esya','Eşya']].map(function(x){return '<button class="'+(t===x[0]?'on':'')+'" data-a="ptabv" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
 function vPackages(){
+ if(state.pt==='supplement'||state.pt==='esya')return ptabsV()+vShop(state.pt);
+ return ptabsV()+vPackages0();
+}
+function vPackages0(){
  var c=cats(),ks=Object.keys(c);
  if(!ks.length)return emptyV('arm','Paket yok','Paketler eklenince burada görünür.');
  if(state.pk&&c[state.pk]){
@@ -1367,6 +1378,7 @@ document.addEventListener('click',function(e){
   if(nw>old){var rows=[];for(var q2=old;q2<nw;q2++)rows.push({member_id:state.me.id,gun:td0,egzersiz:nm2,kg:w2,tekrar:reps});state.wt[nm2]=w2;rows.forEach(function(r0){D.wl.push(Object.assign({id:'tmp'+Math.random()},r0))});render();act(async function(){var r=await sb.from('workout_logs').insert(rows).select();if(r.error)throw r.error},null)}
   else{var tl=D.wl.filter(function(x){return x.gun===td0&&x.egzersiz===nm2}),lastR=tl[tl.length-1];if(lastR){D.wl=D.wl.filter(function(x){return x!==lastR});render();if(!/^tmp/.test(String(lastR.id)))act(async function(){var r=await sb.from('workout_logs').delete().eq('id',lastR.id);if(r.error)throw r.error},null)}}
  }
+ else if(a==='ptabv'){state.pt=el.dataset.v;state.pk=null;render();view.scrollTop=0}
  else if(a==='pk'){state.pk=el.dataset.k;render();view.scrollTop=0}
  else if(a==='pkback'){state.pk=null;render()}
  else if(a==='info'){state.draft=el.dataset.n+' paketi hakkında bilgi almak istiyorum.';go('ask')}

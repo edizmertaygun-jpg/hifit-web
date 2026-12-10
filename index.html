@@ -2987,7 +2987,7 @@ function ago(t){var m=Math.round((Date.now()-new Date(t).getTime())/60000);if(m<
 /* ---------- veri ---------- */
 var S={menu:false,fm:'',zoom:'',email:'',ad:'',view:'boot',mode:'in',err:'',user:null,me:null,sec:'ozet',sel:null,modal:null,q:'',pf:'',pm:'',pd:0,om:'',th:'',payf:'',dirty:false,busy:false};
 var exps=[],leads=[];
-var gym=null,sgyms=[],alogs=[],wlogs=[],cks=[],mealsP={},club={},gymCode='',logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
+var gym=null,sgyms=[],alogs=[],wlogs=[],cks=[],mealsP={},club={},gymCode='',doorSeen,logs=[],photos=[],purl={},members=[],staff=[],packages=[],progs={},meas={},lessons=[],pays=[],threads=[],ann=[];
 var lib=['Isınma','Dumbbell bench press','Incline press','Chest fly makinesi','Omuz press','Lateral raise','Lat pulldown','Barbell row','Seated cable row','Face pull','Squat','Leg press','Romanian deadlift','Leg curl','Biceps curl','Triceps pushdown','Plank'];
 HF_EX.forEach(function(e){if(e.id!=='warm'&&lib.indexOf(e.ad)<0)lib.push(e.ad)});
 var tpl=[{n:'Gün 1 Göğüs/Omuz',ex:[['Isınma',1,15,30],['Dumbbell bench press',4,12,30],['Chest fly makinesi',4,12,30],['Omuz press',4,10,45]]},{n:'Gün 2 Sırt',ex:[['Lat pulldown',4,12,30],['Barbell row',4,10,45],['Face pull',3,15,30]]},{n:'Gün 3 Bacak',ex:[['Squat',4,10,60],['Leg press',4,12,45],['Leg curl',3,15,30]]}];
@@ -3014,7 +3014,7 @@ async function loadAll(){
  threads=Object.keys(g).map(function(k){return g[k]}).sort(function(x,y){return x.last<y.last?1:-1});
  logs=a[9];wlogs=a[10];cks=a[12];mealsP={};a[11].forEach(function(r){mealsP[r.member_id]=r.plan||[]});club=a[13][0]||{};alogs=a[14];
  sgyms=[];if(isSuper()){try{var sg=await sb.rpc('super_gyms');sgyms=sg.data||[]}catch(e){}}
- gymCode='';
+ gymCode='';doorSeen=undefined;if(isAdmin()){try{var ds=await sb.rpc('door_status');doorSeen=ds.error?undefined:(ds.data||null)}catch(e){}}
  photos=a[8];purl={};
  if(photos.length){try{var su=await sb.storage.from('progress').createSignedUrls(photos.slice(-300).map(function(x){return x.path}),3600);(su.data||[]).forEach(function(x){if(x.signedUrl)purl[x.path]=x.signedUrl})}catch(e){}}
 equip=[];try{equip=(await q('equipment','id')).map(function(x){return {id:x.id,ad:x.ad,foto:x.foto,h:x.hareketler||[]}})}catch(e){}
@@ -3147,9 +3147,12 @@ var qrTimer=null;
 function qrLoop(){clearTimeout(qrTimer);if(!S.qrf){S.qrOn=0;return}sb.rpc('qr_now').then(function(r){if(!S.qrf)return;var d=r.data&&r.data[0];if(!d){S.qrc='';return}S.qrc=d.code;S.qrEnd=Date.now()+d.kalan*1000;var b=document.querySelector('.qrf .qb');if(b)b.innerHTML=qrDyn(d.code);var dd=document.querySelector('.qrf .qd');if(dd)dd.textContent=d.code.slice(0,3)+' '+d.code.slice(3);qrBar();qrTimer=setTimeout(qrLoop,Math.max(500,d.kalan*1000-200))}).catch(function(){qrTimer=setTimeout(qrLoop,5000)})}
 function qrBar(){var e=document.querySelector('.qrf .qt');if(!e||!S.qrf)return;var l=Math.max(0,(S.qrEnd-Date.now())/30000);e.firstElementChild.style.width=(l*100)+'%';if(S.qrf)setTimeout(qrBar,250)}
 function qrTag(){if(!gymCode||typeof qrcode!=='function')return '';var q=qrcode(0,'M');q.addData('HIFIT:'+gymCode);q.make();return '<div style="background:#fff;display:inline-block;padding:10px;border-radius:12px;margin:6px 0 12px">'+q.createSvgTag({cellSize:5,margin:0,scalable:true}).replace('<svg','<svg style="width:220px;height:220px;display:block"')+'</div><br><button class="g" data-a="qrfull" style="margin-bottom:12px">Tam ekran QR</button><br>'}
+function doorCard(){var seen=doorSeen?(Date.now()-new Date(doorSeen).getTime()<30000?'<span class="pill">Bağlı</span>':'<span class="pill w">Son bağlantı: '+new Date(doorSeen).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span>'):(doorSeen===null?'<span class="pill w">Henüz bağlanmadı</span>':'');
+ return '<div class="card" style="margin-bottom:14px"><h3>Turnike bağlantısı</h3><p style="color:var(--muted);line-height:1.5;margin:6px 0 12px">Turnikeye bağlı küçük kontrol kutusu (Raspberry Pi) üye QR okutunca turnikeyi açar. Kutuya bu anahtarı gir. Yeni anahtar oluşturursan eskisi çalışmaz.</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="g" data-a="doorkey">'+(S.dk?'Yeni anahtar oluştur':'Anahtar oluştur')+'</button>'+seen+'</div>'+(S.dk?'<p style="margin:14px 0 6px;color:var(--muted)">Anahtarın (yalnızca şimdi görünür, kopyala):</p><code style="display:block;padding:12px;border-radius:10px;background:var(--bg2,#111);word-break:break-all;user-select:all;font-size:15px">'+esc(S.dk)+'</code>':'')+'</div>'}
 function sYoklama(){
  var v=vis(),t=todayS(),vi={};v.forEach(function(m){vi[m.id]=m});
  var h='<div class="card" style="margin-bottom:14px;text-align:center"><h3>Giriş QR kodu</h3><p style="color:var(--muted);line-height:1.5;margin:6px 0 14px">QR kod 30 saniyede bir değişir. Girişteki ekranda tam ekran aç, üyeler uygulamadan okutur. Okutamayanlar ekrandaki 6 haneli kodu elle yazar. Sabit ya da yazdırılmış kod geçerli değildir.</p><button class="b" data-a="qrfull" style="padding-left:28px;padding-right:28px">Tam ekran QR göster</button></div>';
+ if(isAdmin())h+=doorCard();
  var td=cks.filter(function(c){return c.gun===t&&vi[c.member_id]});
  h+='<div class="card" style="margin-bottom:14px"><h3>Bugün gelenler ('+td.length+')</h3>'+(td.length?td.map(function(c){return '<div class="row"><div>'+esc(vi[c.member_id].ad)+'<small>'+new Date(c.saat).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</small></div></div>'}).join(''):'<p style="color:var(--muted)">Henüz giriş yok.</p>')+'</div>';
  var since=new Date();since.setDate(since.getDate()-7);var sd=since.getFullYear()+'-'+String(since.getMonth()+1).padStart(2,'0')+'-'+String(since.getDate()).padStart(2,'0');
@@ -3564,6 +3567,7 @@ document.addEventListener('click',function(e){
  else if(a==='zoom'){S.zoom=el.dataset.u;render()}
  else if(a==='cat'){var cg=groupsVis().filter(function(g){return g.n===el.dataset.g})[0];if(cg){if(cg.fav){S.fav=true;go(cg.it.some(function(n){return n[0]===S.sec})?S.sec:cg.it[0][0],true)}else{S.lg=S.lg||{};var tgt=cg.it.some(function(n){return n[0]===S.lg[cg.n]})?S.lg[cg.n]:cg.it[0][0];go(tgt)}}}
  else if(a==='ngt'){var gn=el.dataset.g;S.cg=S.cg||{};S.cg[gn]=!S.cg[gn];render()}
+ else if(a==='doorkey'){if(S.dk&&!confirm('Eski anahtar çalışmayacak. Yeni anahtar oluşturulsun mu?'))return;act(async function(){S.dk=await rpcOk('door_key_new')},'Anahtar oluşturuldu')}
  else if(a==='qrfull'){clearTimeout(qrTimer);S.qrOn=0;S.qrf=true;S.qrc='';render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
  else if(a==='qrclose'){S.qrf=false;render();try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
  else if(a==='unzoom'){S.zoom='';render()}

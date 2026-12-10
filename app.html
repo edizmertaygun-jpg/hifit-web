@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes spBar{to{transform:translateX(0)}}
 </style>
 <script>
-var BUNDLED_V=1796888960,NATIVE_L=4;
+var BUNDLED_V=1796889631,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -726,12 +726,13 @@ function seenSet(v){try{localStorage.setItem('hifit_seen',v)}catch(e){}}
 async function q(t,ord,asc){var r=sb.from(t).select('*');if(ord)r=r.order(ord,{ascending:asc!==false});var x=await r;if(x.error)throw x.error;return x.data||[]}
 async function loadAll(){
  var uid=state.me.id;
- var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('food_logs','created_at').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []}),q('products','id').catch(function(){return []}),q('banners','id').catch(function(){return []}),q('equipment','id').catch(function(){return []})]);
+ var a=await Promise.all([q('profiles','created_at'),q('packages','id'),q('programs'),q('measurements','tarih'),q('lessons','tarih'),q('payments','tarih',false),q('messages','created_at'),q('announcements','created_at',false),q('progress_photos','created_at').catch(function(){return []}),q('daily_logs','gun').catch(function(){return []}),q('workout_logs','created_at').catch(function(){return []}),q('meal_plans').catch(function(){return []}),q('club_info').catch(function(){return []}),q('checkins','gun').catch(function(){return []}),q('food_logs','created_at').catch(function(){return []}),q('activity_logs','created_at').catch(function(){return []}),q('products','id').catch(function(){return []}),q('banners','id').catch(function(){return []}),q('equipment','id').catch(function(){return []}),q('program_requests','created_at',false).catch(function(){return []})]);
  var name={};a[0].forEach(function(p){name[p.id]=p.ad||p.email});
  D.profile=a[0].filter(function(p){return p.id===uid})[0]||D.profile;
  D.coaches=a[0].filter(function(p){return p.rol!=='member'}).map(function(p){return {id:p.id,ad:p.ad||p.email,uz:p.uzmanlik||'Antrenör',img:p.avatar_url||''}});
  D.products=(a[16]||[]).filter(function(p){return p.aktif}).map(function(p){return {id:p.id,kat:p.kat,ad:p.ad,a:p.aciklama||'',f:p.fiyat,foto:p.foto||'',stok:p.stokta}});
  D.banners=(a[17]||[]).filter(function(b){return b.aktif}).map(function(b){return {id:b.id,f:b.foto,t:b.baslik||'',v:b.tur==='video'}});
+ D.reqs=(a[19]||[]).filter(function(r){return r.uye===uid});
  D.equip=(a[18]||[]).map(function(x){return {id:x.id,ad:x.ad,f:x.foto,h:x.hareketler||[]}});
  D.packages=a[1].filter(function(p){return p.aktif}).map(function(p){return {id:p.id,k:p.kategori,ad:p.ad,f:p.fiyat}});
  var pr=a[2].filter(function(p){return p.member_id===uid})[0];D.days=pr&&pr.days?pr.days:[];
@@ -770,7 +771,7 @@ function header(){
     '<div class="logo gh">'+brandLogo(30)+'<span>'+esc(brandName())+'<small>GÜCÜNÜ HİSSET</small></span></div>'+
     '<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>';
  }else{
-  var ti={measure:'Ölçümlerim',program:'Program Kartlarım',packages:'Shop',ask:'Bize Sor',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',how:'Nasıl Yapılır',settings:'Ayarlar',week:'Haftalık Özet',quests:'Haftalık Görevler',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Kartı',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
+  var ti={measure:'Ölçümlerim',program:'Program Kartlarım',packages:'Shop',ask:'Bize Sor',req:'Program Talebi',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',how:'Nasıl Yapılır',settings:'Ayarlar',week:'Haftalık Özet',quests:'Haftalık Görevler',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Kartı',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
   h='<button class="ib" data-a="back" aria-label="Geri">'+ic('back')+'</button><h1>'+ti+'</h1>'+
     (s==='menu'?'<span class="ib"></span>':'<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>');
  }
@@ -927,12 +928,34 @@ function vProfile(){
  f('pn','Ad soyad',p.ad||'')+f('ph','Boy (cm)',p.boy==null?'':p.boy,'inputmode="numeric"')+f('pw','Kilo (kg)',p.kilo==null?'':fm(p.kilo),'inputmode="decimal"')+f('pg','Hedef',p.hedef||'')+
  '<p class="hint">E-posta: '+esc(state.me.email)+'</p><button class="btn ghost" data-a="saveprofile">Kaydet</button>';
 }
+function vReq(){
+ var R=state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'},sp=R.tur==='spor';
+ var DUR={bekliyor:['Bekliyor','var(--muted)'],hazirlaniyor:['Hazırlanıyor','var(--accent)'],tamamlandi:['Hazır ✓','var(--accent)']};
+ function chip(k,v,l,on){return '<button type="button" class="'+(on?'on':'')+'" data-a="rq" data-k="'+k+'" data-v="'+v+'">'+l+'</button>'}
+ var open=D.reqs.some(function(r){return r.tur===R.tur&&r.durum!=='tamamlandi'});
+ var h='<div class="seg">'+chip('tur','spor','Spor programı',sp)+chip('tur','beslenme','Beslenme programı',!sp)+'</div>';
+ h+='<div class="card"><p style="color:var(--muted);font-size:14px;line-height:1.4;margin:0 0 14px">'+(sp?'Antrenörün sana özel spor programı hazırlasın.':'Antrenörün sana özel beslenme programı hazırlasın.')+'</p>';
+ if(sp){
+  h+='<small style="color:var(--muted)">Haftada kaç gün?</small><div class="seg" style="margin:6px 0 14px">'+[2,3,4,5,6].map(function(n){return chip('gun',n,n,R.gun===n)}).join('')+'</div>';
+  h+='<small style="color:var(--muted)">Nerede çalışacaksın?</small><div class="seg" style="margin:6px 0 14px">'+['Salon','Evde','İkisi de'].map(function(n){return chip('yer',n,n,R.yer===n)}).join('')+'</div>';
+ }
+ h+='<label style="display:block;margin-bottom:12px"><small style="color:var(--muted)">Hedefin</small><input id="rqh" maxlength="40" placeholder="Örn. kilo vermek, kas kazanmak" value="'+esc(R.hedef||(D.profile&&D.profile.hedef)||'')+'" style="width:100%;margin-top:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font:inherit"></label>';
+ h+='<label style="display:block;margin-bottom:14px"><small style="color:var(--muted)">Notun (sakatlık, alerji, tercih…)</small><textarea id="rqm" maxlength="500" rows="3" style="width:100%;margin-top:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font:inherit;resize:none">'+esc(R.mesaj||'')+'</textarea></label>';
+ h+=open?'<p class="hint">Bu türde bekleyen bir talebin var. Hazır olunca burada görünecek.</p>':'<button class="btn" data-a="sendreq">Talep gönder</button>';
+ h+='</div>';
+ if(D.reqs.length){
+  h+='<h3 style="font-size:15px;margin:18px 4px 8px;color:var(--muted);font-weight:600">Taleplerim</h3>';
+  h+=D.reqs.map(function(r){var d=DUR[r.durum]||DUR.bekliyor;
+   return '<div class="note"><i></i><div><b style="font-weight:600">'+(r.tur==='spor'?'Spor programı':'Beslenme programı')+'</b> <span style="color:'+d[1]+';font-size:13px;font-weight:600">· '+d[0]+'</span><small>'+esc(String(r.created_at||'').slice(0,10))+(r.gun?' · haftada '+r.gun+' gün':'')+(r.hedef?' · '+esc(r.hedef):'')+'</small></div>'+(r.durum==='bekliyor'?'<button class="d" data-a="delreq" data-id="'+r.id+'" aria-label="Talebi sil" style="color:var(--muted);font-size:13px;padding:6px 10px">Sil</button>':'')+'</div>'}).join('');
+ }
+ return h;
+}
 function vClub(){
  var c=D.club||{},rows=[['Adres',c.adres],['Telefon',c.tel],['Çalışma saatleri',c.saatler],['Hakkında',c.aciklama]].filter(function(r){return r[1]});
  return '<div class="pk" style="cursor:default"><div class="img">'+esc(c.ad||'HiFİT Kulüp')+'</div></div>'+(rows.length?rows.map(function(r){return '<div class="note"><i></i><div>'+(r[0]==='Telefon'?'<a href="tel:'+esc(String(r[1]).replace(/\s/g,''))+'" style="color:var(--accent)">'+esc(r[1])+'</a>':esc(r[1]))+'<small>'+r[0]+'</small></div></div>'}).join(''):emptyV('home','Kulüp bilgileri yok','Yönetim bilgileri ekleyince burada görünür.'));
 }
 function vMenu(){
- var menu=[['Ana Sayfa','home','home'],['Ölçümlerim','body','measure'],['Su ve Kalori','drop','track'],['Beslenme Kartı','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Shop','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Haftalık Görevler','arm','quests'],['Haftalık Özet','cal','week'],['Ayarlar','bell','settings']];
+ var menu=[['Ana Sayfa','home','home'],['Ölçümlerim','body','measure'],['Su ve Kalori','drop','track'],['Beslenme Kartı','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Program Talebi','card','req'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Shop','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Haftalık Görevler','arm','quests'],['Haftalık Özet','cal','week'],['Ayarlar','bell','settings']];
  var h='<div class="menu">'+menu.map(function(m){return '<button class="row" data-go="'+m[2]+'">'+ic(m[1])+'<span>'+m[0]+'</span>'+ic('chev','ch')+'</button>'}).join('');
  h+='<button class="row" data-go="club">'+ic('home')+'<span>Kulüp Bilgileri</span>'+ic('chev','ch')+'</button>';
  h+='<button class="row" data-a="toast" data-m="Hesabını silmek için Bize Sor bölümünden yaz">'+ic('trash')+'<span>Hesabımı Sil</span>'+ic('chev','ch')+'</button>';
@@ -1443,7 +1466,7 @@ function vMeals(){
  var h='<div class="card"><div class="trk"><b>Günlük plan</b><span>'+tot+' kcal</span></div><p class="hint" style="margin:6px 0 0">Yediğin öğünde "Yedim"e bas, kalorin günlük takibe eklensin.</p></div>';
  return h+D.meals.map(function(m,i){var d=eat.indexOf(i)>=0;return '<div class="card"><div class="trk"><b>'+esc(m.ad||'Öğün')+'</b><span>'+(m.saat?esc(m.saat):'')+'</span></div><p style="margin:8px 0;line-height:1.45;color:var(--text)">'+esc(m.icerik||'')+'</p><div class="trk"><small style="color:var(--muted)">'+(+m.kal||0)+' kcal</small><button class="lnk2" '+(d?'disabled':'data-a="eat" data-i="'+i+'"')+'>'+(d?'Eklendi':'Yedim')+'</button></div></div>'}).join('');
 }
-var views={food:vFood,sport:vSport,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,how:vHow,settings:vSettings,week:vWeek,quests:vQuests,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
+var views={food:vFood,sport:vSport,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,how:vHow,settings:vSettings,week:vWeek,quests:vQuests,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,req:vReq,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
 function render(){
  if(state.view!=='app'){
   top.style.display='none';tabs.style.display='none';
@@ -1484,6 +1507,11 @@ document.addEventListener('click',function(e){
  else if(a==='mode'){state.mode=state.mode==='up'?'in':'up';state.err='';render();if(state.mode==='up'&&!state.gl)gymList().then(function(){if(state.mode==='up'&&state.view==='login')render()})}
  else if(a==='out'){sb.auth.signOut().then(function(){clearBrand();state.view='login';state.me=null;state.err='';D.profile=null;render()})}
  else if(a==='notes'){seenPrev=seenGet();var last=D.notes.length?D.notes[0].z:'';go('notes');if(last)seenSet(last)}
+ else if(a==='rq'){var R=state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'};var i=$('#rqh'),m=$('#rqm');if(i)R.hedef=i.value;if(m)R.mesaj=m.value;R[el.dataset.k]=el.dataset.k==='gun'?+el.dataset.v:el.dataset.v;render()}
+ else if(a==='sendreq'){var R=state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'};var hv=($('#rqh').value||'').trim(),mv=($('#rqm').value||'').trim();
+  if(!hv){toast('Hedefini yaz');return}
+  act(async function(){var r=await sb.from('program_requests').insert({uye:state.me.id,tur:R.tur,gun:R.tur==='spor'?R.gun:null,yer:R.tur==='spor'?R.yer:null,hedef:hv,mesaj:mv||null,durum:'bekliyor'});if(r.error)throw r.error;state.rq={tur:R.tur,gun:R.gun,yer:R.yer}},'Talebin antrenörüne gönderildi')}
+ else if(a==='delreq'){act(async function(){var r=await sb.from('program_requests').delete().eq('id',+el.dataset.id);if(r.error)throw r.error},'Talep silindi')}
  else if(a==='toast')toast(el.dataset.m);
  else if(a==='coach'){state.coach=id;render();var c=D.coaches.filter(function(x){return x.id===id})[0];toast((c?c.ad:'')+' seçildi. Ders için Bize Sor bölümünden yaz')}
  else if(a==='meas'){state.meas=el.dataset.k;render()}

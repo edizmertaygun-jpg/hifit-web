@@ -3143,7 +3143,7 @@ function sDersler(){
 }
 function rqList(r){var o=[];if(r.tur==='spor'){HF_TW.forEach(function(w,i){o.push([i,w.ad+' · '+w.gun+' gün',w.gun===r.gun?0:1])})}else{HF_TM.forEach(function(t,i){o.push([i,t.ad,0])})}
  return o.sort(function(a,b){return a[2]-b[2]||a[0]-b[0]})}
-function rqPick(r,m){if(!m||r.durum==='tamamlandi')return '<small style="color:var(--muted)">'+(m?'Gönderildi':'—')+'</small>';
+function rqPick(r,m){if(r.durum==='tamamlandi')return '<small style="color:var(--muted)">Gönderildi</small>';
  S.rqp=S.rqp||{};var cur=S.rqp[r.id]===undefined?'':S.rqp[r.id];
  return '<select class="in" data-c="rqp" data-id="'+r.id+'" style="max-width:210px" aria-label="Hazır program"><option value="">Program seç…</option>'+rqList(r).map(function(x){return '<option value="'+x[0]+'"'+(String(cur)===String(x[0])?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select> <button class="btn sm" data-a="rqsend" data-id="'+r.id+'">Onayla ve gönder</button>'}
 function sTalep(){
@@ -3286,7 +3286,7 @@ document.addEventListener('click',function(e){
  else if(a==='open'){S.sel=id;render()}
  else if(a==='addm'){S.modal='addm';render()}
  else if(a==='rqsend'){var rr2=reqs.filter(function(x){return x.id===+id})[0],ix=(S.rqp||{})[id];if(!rr2||ix===undefined||ix===''){toast('Önce listeden bir program seç');return}
-  var t2=rr2.tur==='spor'?HF_TW[+ix]:HF_TM[+ix],mm=mem(rr2.uye);if(!t2||!mm)return;
+  var t2=rr2.tur==='spor'?HF_TW[+ix]:HF_TM[+ix],mm={ad:rqName(rr2.uye).replace(' (ekip)','')};if(!t2)return;
   if(!confirm('"'+t2.ad+'" programı '+mm.ad+' üyesine gönderilsin mi?'))return;
   act(async function(){
    if(rr2.tur==='spor'){var r1=await sb.from('programs').upsert({member_id:rr2.uye,days:hfClone(t2.days),updated_at:new Date().toISOString()},{onConflict:'member_id'}).select();if(r1.error)throw r1.error;delete progs[rr2.uye]}

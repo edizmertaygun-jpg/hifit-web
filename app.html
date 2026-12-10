@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes spBar{to{transform:translateX(0)}}
 </style>
 <script>
-var BUNDLED_V=1796889631,NATIVE_L=4;
+var BUNDLED_V=1796889929,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -850,8 +850,11 @@ function vHow(){
  var lw=lastOf(state.how||'');
  return '<div class="card"><h2 style="font-size:20px;margin:0 0 4px">'+esc(e.ad)+'</h2><small style="color:var(--muted)">Çalışan bölge: '+esc(e.kas)+' · Ekipman: '+esc(e.ekip)+'</small>'+(e.poz?'<div class="hfig">'+hfFig(e.poz)+'</div>':'')+'<h3 style="font-size:15px;margin:12px 0 6px">Nasıl yapılır</h3><ol class="hst">'+e.ad1.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(e.ip.length?'<div class="hip"><b>İpucu</b><br>'+e.ip.map(esc).join('<br>')+'</div>':'')+(lw?'<p class="last">Son kaydın: '+fm(+lw.kg)+' kg × '+lw.tekrar+'</p>':'')+(eqFor(state.how).length?'<h3 style="font-size:15px;margin:14px 0 6px">Salonda alet</h3>'+eqFor(state.how).map(function(x){return '<div style="margin-bottom:10px"><img src="'+esc(x.f)+'" alt="'+esc(x.ad)+'" style="width:100%;border-radius:14px;display:block"><small style="color:var(--muted)">'+esc(x.ad)+'</small></div>'}).join(''):'')+'</div>';
 }
+function reqBtn(t){var w=D.reqs.filter(function(r){return r.tur===t&&r.durum!=='tamamlandi'})[0];
+ if(w)return '<p class="hint" style="text-align:center;margin:0 0 14px">Talebin antrenörüne iletildi · '+(w.durum==='hazirlaniyor'?'Hazırlanıyor':'Bekliyor')+'</p><button class="btn ghost" data-a="reqgo" data-t="'+t+'">Talebimi gör</button>';
+ return '<button class="btn" data-a="reqgo" data-t="'+t+'">'+(t==='spor'?'Spor programı talep et':'Beslenme programı talep et')+'</button>'}
 function vProgram(){
- if(!D.days.length)return emptyV('card','Program kartın henüz hazır değil','Antrenörün program atayınca burada görünür.');
+ if(!D.days.length)return emptyV('card','Program kartın henüz hazır değil','Antrenörün program atayınca burada görünür. İstersen şimdi talep edebilirsin.')+'<div style="padding:0 8px">'+reqBtn('spor')+'</div>';
  var d=D.days[state.day]||D.days[0],tot=0,dn=0;
  d.ex.forEach(function(e,i){tot+=e[1];dn+=Math.min(exDone(e[0],state.day+'-'+i),e[1])});
  var h='<div class="days">'+D.days.map(function(x,i){return '<button class="'+(i===state.day?'on':'')+'" data-a="day" data-i="'+i+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
@@ -1461,7 +1464,7 @@ function vCheckin(){
 }
 function eatGet(){try{return JSON.parse(localStorage.getItem('hifit_eat_'+todayS()))||[]}catch(e){return []}}
 function vMeals(){
- if(!D.meals.length)return emptyV('card','Beslenme listen henüz hazır değil','Antrenörün liste hazırlayınca burada görünür.');
+ if(!D.meals.length)return emptyV('card','Beslenme listen henüz hazır değil','Antrenörün liste hazırlayınca burada görünür. İstersen şimdi talep edebilirsin.')+'<div style="padding:0 8px">'+reqBtn('beslenme')+'</div>';
  var tot=D.meals.reduce(function(s2,m){return s2+(+m.kal||0)},0),eat=eatGet();
  var h='<div class="card"><div class="trk"><b>Günlük plan</b><span>'+tot+' kcal</span></div><p class="hint" style="margin:6px 0 0">Yediğin öğünde "Yedim"e bas, kalorin günlük takibe eklensin.</p></div>';
  return h+D.meals.map(function(m,i){var d=eat.indexOf(i)>=0;return '<div class="card"><div class="trk"><b>'+esc(m.ad||'Öğün')+'</b><span>'+(m.saat?esc(m.saat):'')+'</span></div><p style="margin:8px 0;line-height:1.45;color:var(--text)">'+esc(m.icerik||'')+'</p><div class="trk"><small style="color:var(--muted)">'+(+m.kal||0)+' kcal</small><button class="lnk2" '+(d?'disabled':'data-a="eat" data-i="'+i+'"')+'>'+(d?'Eklendi':'Yedim')+'</button></div></div>'}).join('');
@@ -1507,6 +1510,7 @@ document.addEventListener('click',function(e){
  else if(a==='mode'){state.mode=state.mode==='up'?'in':'up';state.err='';render();if(state.mode==='up'&&!state.gl)gymList().then(function(){if(state.mode==='up'&&state.view==='login')render()})}
  else if(a==='out'){sb.auth.signOut().then(function(){clearBrand();state.view='login';state.me=null;state.err='';D.profile=null;render()})}
  else if(a==='notes'){seenPrev=seenGet();var last=D.notes.length?D.notes[0].z:'';go('notes');if(last)seenSet(last)}
+ else if(a==='reqgo'){state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'};state.rq.tur=el.dataset.t;go('req')}
  else if(a==='rq'){var R=state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'};var i=$('#rqh'),m=$('#rqm');if(i)R.hedef=i.value;if(m)R.mesaj=m.value;R[el.dataset.k]=el.dataset.k==='gun'?+el.dataset.v:el.dataset.v;render()}
  else if(a==='sendreq'){var R=state.rq=state.rq||{tur:'spor',gun:4,yer:'Salon'};var hv=($('#rqh').value||'').trim(),mv=($('#rqm').value||'').trim();
   if(!hv){toast('Hedefini yaz');return}

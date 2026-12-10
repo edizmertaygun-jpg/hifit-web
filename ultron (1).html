@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ultron - HiFİT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#0f1115;color:#e8e8ea}
+  header{padding:14px 20px;background:#171a21;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  h1{font-size:18px;margin:0;margin-right:auto}
+  button,input,select,textarea{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #333;background:#1f232c;color:inherit}
+  button{cursor:pointer} button.on{background:#e8590c;border-color:#e8590c}
+  main{padding:20px;max-width:1100px;margin:auto}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid #2a2e38;font-size:14px;vertical-align:top}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+  .warn{color:#ffa94d}.bad{color:#ff6b6b}.ok{color:#69db7c}
+  #login{max-width:320px;margin:80px auto;display:grid;gap:10px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div id="login">
+  <h2>Ultron girişi</h2>
+  <input id="em" type="email" placeholder="E-posta">
+  <input id="pw" type="password" placeholder="Şifre">
+  <button onclick="login()">Giriş</button>
+  <div id="lerr" class="bad"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>ULTRON · HiFİT</h1>
+    <button data-t="today" class="on">Bugün</button>
+    <button data-t="leads">Salonlar</button>
+    <button data-t="payments">Ödemeler</button>
+    <button data-t="tasks">Teknik</button>
+    <button onclick="sb.auth.signOut().then(()=>location.reload())">Çıkış</button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<script>
+// 1) Kendi Supabase bilgilerinizi yazın (anon key herkese açık olabilir, RLS koruyor)
+const SUPABASE_URL = 'https://ocuvamgwuplrfbaykaif.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_rT7hknEXQRiTuXiVER0zKA_K9mPWXlG';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const STAGES = ['ilk_mesaj','demo','fiyat_konusuldu','anlasildi','kurulum','aktif','kaybedildi'];
+const CATS = ['teknik','sql','satis','yayin','hukuki','gelir'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+let tab = 'today';
+
+async function login(){
+  const {error} = await sb.auth.signInWithPassword({email: em.value, password: pw.value});
+  if(error){ lerr.textContent = error.message; return; }
+  start();
+}
+async function start(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session) return;
+  login_.classList.add('hidden'); app.classList.remove('hidden'); render();
+}
+const login_ = document.getElementById('login');
+document.querySelectorAll('header [data-t]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('header [data-t]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); tab = b.dataset.t; render();
+});
+
+async function render(){
+  const v = document.getElementById('view');
+  if(tab==='today') return renderToday(v);
+  if(tab==='leads') return renderLeads(v);
+  if(tab==='payments') return renderPayments(v);
+  if(tab==='tasks') return renderTasks(v);
+}
+
+async function renderToday(v){
+  const [t, l, p] = await Promise.all([
+    sb.from('ultron_tasks').select('*').neq('status','bitti').order('priority').limit(5),
+    sb.from('ultron_leads').select('*').not('stage','in','(aktif,kaybedildi)').order('next_action_date',{nullsFirst:false}).limit(5),
+    sb.from('ultron_payments').select('*, ultron_leads(gym_name)').neq('status','odendi').order('due_date').limit(5)
+  ]);
+  const openSql = (await sb.from('ultron_tasks').select('id',{count:'exact',head:true}).eq('category','sql').neq('status','bitti')).count;
+  v.innerHTML = `
+    <h2>Bugünün önceliği</h2>
+    ${openSql ? `<p class="warn">⚠ ${openSql} doğrulanmamış SQL maddesi açık. Yeni salon yayına almadan önce kapatın.</p>` : `<p class="ok">SQL maddeleri kapalı.</p>`}
+    <h3>Teknik (en acil 5)</h3>
+    ${(t.data||[]).map(x=>`<div>• [${esc(x.category)}] ${esc(x.title)}</div>`).join('') || 'Yok'}
+    <h3>Dönüş yapılacak salonlar</h3>
+    ${(l.data||[]).map(x=>`<div>• ${esc(x.gym_name)} · ${esc(x.stage)} · ${esc(x.next_action||'sonraki adım yok')} ${x.next_action_date? '('+esc(x.next_action_date)+')':''}</div>`).join('') || 'Yok'}
+    <h3>Bekleyen ödemeler</h3>
+    ${(p.data||[]).map(x=>`<div class="${x.due_date && x.due_date<today()?'bad':''}">• ${esc(x.ultron_leads?.gym_name)} · ${esc(x.kind)} · ${esc(x.amount)} TL · ${esc(x.due_date||'')}</div>`).join('') || 'Yok'}`;
+}
+
+async function renderLeads(v){
+  const {data} = await sb.from('ultron_leads').select('*').order('updated_at',{ascending:false});
+  v.innerHTML = `<h2>Salonlar</h2>
+  <div class="form">
+    <input id="n_name" placeholder="Salon adı"><input id="n_code" placeholder="Salon kodu">
+    <input id="n_contact" placeholder="Yetkili"><input id="n_phone" placeholder="Telefon">
+    <select id="n_pkg"><option value="">Paket</option><option value="kucuk">Küçük</option><option value="orta">Orta</option><option value="buyuk">Büyük</option></select>
+    <input id="n_next" placeholder="Sonraki adım"><input id="n_nextd" type="date">
+    <button onclick="addLead()">Ekle</button>
+  </div>
+  <table><tr><th>Salon</th><th>Aşama</th><th>Paket</th><th>Sonraki adım</th><th>Yenileme</th></tr>
+  ${(data||[]).map(x=>`<tr>
+    <td>${esc(x.gym_name)}<br><small>${esc(x.gym_code||'')} ${esc(x.contact_name||'')} ${esc(x.phone||'')}</small></td>
+    <td><select onchange="upd('ultron_leads','${x.id}',{stage:this.value})">${STAGES.map(s=>`<option ${s===x.stage?'selected':''}>${s}</option>`).join('')}</select></td>
+    <td>${esc(x.package||'')}${x.is_founder_price?' (kurucu)':''}</td>
+    <td>${esc(x.next_action||'')} ${esc(x.next_action_date||'')}</td>
+    <td><input type="date" value="${esc(x.renewal_date||'')}" onchange="upd('ultron_leads','${x.id}',{renewal_date:this.value||null})"></td></tr>`).join('')}
+  </table>`;
+}
+async function addLead(){
+  if(!n_name.value.trim()) return;
+  await sb.from('ultron_leads').insert({gym_name:n_name.value.trim(), gym_code:n_code.value||null, contact_name:n_contact.value||null,
+    phone:n_phone.value||null, package:n_pkg.value||null, next_action:n_next.value||null, next_action_date:n_nextd.value||null});
+  render();
+}
+
+async function renderPayments(v){
+  const [{data}, {data:leads}] = await Promise.all([
+    sb.from('ultron_payments').select('*, ultron_leads(gym_name)').order('due_date'),
+    sb.from('ultron_leads').select('id,gym_name').order('gym_name')]);
+  v.innerHTML = `<h2>Ödemeler</h2>
+  <div class="form">
+    <select id="p_lead">${(leads||[]).map(l=>`<option value="${l.id}">${esc(l.gym_name)}</option>`).join('')}</select>
+    <select id="p_kind"><option>kurulum</option><option>abonelik</option></select>
+    <input id="p_amt" type="number" placeholder="Tutar TL"><input id="p_due" type="date">
+    <button onclick="addPay()">Ekle</button>
+  </div>
+  <table><tr><th>Salon</th><th>Tür</th><th>Tutar</th><th>Vade</th><th>Durum</th></tr>
+  ${(data||[]).map(x=>`<tr class="${x.status!=='odendi' && x.due_date && x.due_date<today()?'bad':''}">
+    <td>${esc(x.ultron_leads?.gym_name)}</td><td>${esc(x.kind)}</td><td>${esc(x.amount)} TL</td><td>${esc(x.due_date||'')}</td>
+    <td><select onchange="upd('ultron_payments','${x.id}',{status:this.value, paid_at:this.value==='odendi'?today():null})">
+      ${['bekliyor','odendi','gecikti'].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}
+  </table>`;
+}
+async function addPay(){
+  if(!p_amt.value || !p_lead.value) return;
+  await sb.from('ultron_payments').insert({lead_id:p_lead.value, kind:p_kind.value, amount:+p_amt.value, due_date:p_due.value||null});
+  render();
+}
+
+async function renderTasks(v){
+  const {data} = await sb.from('ultron_tasks').select('*').order('status').order('priority');
+  v.innerHTML = `<h2>Teknik yapılacaklar</h2>
+  <div class="form">
+    <input id="t_title" placeholder="Görev"><select id="t_cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+    <select id="t_pri"><option value="1">1 acil</option><option value="2" selected>2</option><option value="3">3</option></select>
+    <button onclick="addTask()">Ekle</button>
+  </div>
+  <table><tr><th>Görev</th><th>Kategori</th><th>Öncelik</th><th>Durum</th></tr>
+  ${(data||[]).map(x=>`<tr style="${x.status==='bitti'?'opacity:.5':''}">
+    <td>${esc(x.title)}<br><small>${esc(x.notes||'')}</small></td><td>${esc(x.category)}</td><td>${x.priority}</td>
+    <td><select onchange="upd('ultron_tasks','${x.id}',{status:this.value, done_at:this.value==='bitti'?new Date().toISOString():null})">
+      ${['acik','devam','bitti'].map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}
+  </table>`;
+}
+async function addTask(){
+  if(!t_title.value.trim()) return;
+  await sb.from('ultron_tasks').insert({title:t_title.value.trim(), category:t_cat.value, priority:+t_pri.value});
+  render();
+}
+
+async function upd(table, id, patch){ await sb.from(table).update(patch).eq('id', id); }
+start();
+</script>
+</body>
+</html>

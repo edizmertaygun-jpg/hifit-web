@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1798711970,NATIVE_L=4;
+var BUNDLED_V=1798712298,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -720,7 +720,7 @@ body,#splash{background:#02070e}
  background:linear-gradient(150deg,#ffffff26 0%,#ffffff0a 30%,#0000 55%,#00000030 100%),linear-gradient(#10293a,#091a24);
  border:1px solid;border-color:#ffffff47 #ffffff18 #00000080 #ffffff2a;border-radius:26px;
  box-shadow:inset 1px 1px 0 #ffffff33,inset 0 0 0 1px #ffffff0a,inset -2px -4px 8px #00000066,0 1px 0 rgb(40,74,90),0 2px 0 rgb(36,66,81),0 3px 0 rgb(31,59,72),0 4px 0 rgb(27,52,63),0 5px 0 rgb(22,44,54),0 6px 0 rgb(18,36,46),0 7px 0 rgb(14,29,37),0 8px 0 rgb(9,22,28),0 9px 0 rgb(5,14,19),0 26px 30px -10px #000e,0 12px 14px -6px #000a,0 30px 46px -24px color-mix(in srgb,var(--accent) 34%,transparent);
- transform:perspective(760px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform;
+ transform:perspective(760px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
  transition:transform .24s cubic-bezier(.2,1.45,.4,1),box-shadow .24s cubic-bezier(.2,1.45,.4,1)}
 #app:not(.light) .aurTile:active,#app:not(.light) .aurTile.is-down{
  transform:perspective(760px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(8px) scale(.988);
@@ -764,6 +764,12 @@ body,#splash{background:#02070e}
  .aurTile,.aurRing,.btn,.dailyPlus,.tabbar button,.tabbar .mid i{transition:none!important}
  #app:not(.light) .aurTile{transform:none!important}
 }
+
+/* tuş videoları */
+.aurVid{-webkit-mask-image:radial-gradient(ellipse 62% 66% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 66% at 50% 52%,#000 55%,transparent 100%);position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;opacity:0;transition:opacity .4s;pointer-events:none;z-index:2}
+.aurVid.on{opacity:1}
+.aurArt:has(.aurVid.on) .aI{opacity:0;transition:opacity .4s}
+.aurArt{z-index:auto}
 
 </style>
 <header class="top" id="top"></header>
@@ -1878,9 +1884,16 @@ function aurIcon(k){
  if(k==='drop')return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aDrop"><defs><linearGradient id="aGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dffcff" stop-opacity=".95"/><stop offset=".45" stop-color="#5fd8ee" stop-opacity=".55"/><stop offset="1" stop-color="#0a5f86" stop-opacity=".8"/></linearGradient><clipPath id="aDc"><path d="M60 8C46 28 32 40 32 58a28 28 0 0 0 56 0C88 40 74 28 60 8z"/></clipPath></defs><ellipse class="aRp" cx="60" cy="84" rx="30" ry="4" fill="none" stroke="var(--accent)" stroke-opacity=".6"/><path d="M60 8C46 28 32 40 32 58a28 28 0 0 0 56 0C88 40 74 28 60 8z" fill="url(#aGl)" stroke="#bff6ff" stroke-opacity=".7"/><g clip-path="url(#aDc)"><g class="aWv"><path d="M10 58q15-8 30 0t30 0t30 0t30 0V90H10z" fill="#38c3e6" opacity=".75"/></g></g><path d="M44 40c-4 7-6 12-5 19" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="50" cy="66" r="2" fill="#fff" opacity=".6"/><circle class="aBb" cx="68" cy="70" r="1.6" fill="#fff" opacity=".6"/></svg>';
  return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aBars"><defs><linearGradient id="aBr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8fff4" stop-opacity=".95"/><stop offset="1" stop-color="#11a995" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="82" rx="46" ry="5" fill="var(--accent)" opacity=".25"/><rect class="aB1" x="24" y="52" width="16" height="28" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB2" x="46" y="40" width="16" height="40" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB3" x="68" y="28" width="16" height="52" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB4" x="90" y="16" width="16" height="64" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><path class="aLn" d="M18 48C38 44 52 32 70 24S96 10 110 6" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" pathLength="100"/></svg>';
 }
+var AUR_VID_BASE='https://musbatech.github.io/hifit-web/tile/';
+var AUR_VID={program:'tile-program.mp4',meals:'tile-beslenme.mp4',track:'tile-su.mp4',measure:'tile-gelisim.mp4'};
+/* Tuş videosu: dosya varsa çizimin üstüne biner (siyah zemin ekran karışımıyla görünmez olur). Yoksa ya da çevrimdışıysa çizim kalır. */
+function aurVid(k){
+ if(!AUR_VID[k]||matchMedia('(prefers-reduced-motion:reduce)').matches)return '';
+ return '<video class="aurVid" src="'+(window.AUR_VID_BASE||AUR_VID_BASE)+AUR_VID[k]+'" muted loop autoplay playsinline preload="auto" aria-hidden="true" tabindex="-1" onloadeddata="this.classList.add(\'on\')" onerror="this.remove()"></video>';
+}
 function aurTiles(){
  var t=[['program','Program','Antrenman kartın','dumb'],['meals','Beslenme','Günlük planın','bowl'],['track','Su ve kalori','Takip et','drop'],['measure','Gelişim','Ölçümlerin','bars']];
- return '<div class="aurTiles">'+t.map(function(x){return '<button class="aurTile" data-go="'+x[0]+'"><span class="aurArt">'+aurIcon(x[3])+'</span><span class="aurTx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+ic('chev')+'</button>'}).join('')+'</div>';
+ return '<div class="aurTiles">'+t.map(function(x){return '<button class="aurTile" data-go="'+x[0]+'"><span class="aurArt">'+aurIcon(x[3])+aurVid(x[0])+'</span><span class="aurTx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+ic('chev')+'</button>'}).join('')+'</div>';
 }
 function aurHero(g,l,m,a,left){
  var pc=Math.min(100,pct(l.kalori,a.b)),R=70,C=2*Math.PI*R,bars=[['Protein',m.p,a.p,'dumb','#27eddd'],['Karbonhidrat',m.k,a.k,'bowl','#b298ff'],['Yağ',m.y,a.y,'drop','#ffc164']];

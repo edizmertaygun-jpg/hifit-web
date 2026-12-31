@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797594556,NATIVE_L=4;
+var BUNDLED_V=1798711689,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -606,6 +606,95 @@ body,#splash{background:#02070e}
 .nu .trWeek button{padding:8px 2px;line-height:1.6}.trWeek small{font-weight:400}
 .nu #autoMsg{font-weight:600;color:var(--nc0)}
 @media(max-width:700px){.nu .trWeek{grid-template-columns:repeat(4,minmax(0,1fr))}.nu .trWeek small{font-size:11px}}
+
+/* HiFIT Aurora: cam kartlar, aurora zemin, gerçekçi tuşlar */
+#app:not(.light){
+ --aA:var(--accent);
+ background:radial-gradient(ellipse 120% 46% at 90% -8%,#0d6b7a99,transparent 70%),radial-gradient(ellipse 100% 50% at -10% 60%,#0b514f66,transparent 70%),radial-gradient(ellipse 120% 40% at 50% 110%,#0b3f5a88,transparent 70%),var(--bg);
+ background:radial-gradient(ellipse 120% 46% at 90% -8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),radial-gradient(ellipse 100% 50% at -10% 60%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(ellipse 120% 40% at 50% 110%,color-mix(in srgb,var(--accent) 16%,#1a3a8a 40%),transparent 70%),var(--bg);
+ position:relative;isolation:isolate
+}
+#app:not(.light)::before{content:"";position:absolute;inset:-20% -30% auto -30%;height:70%;z-index:-1;pointer-events:none;opacity:.55;
+ background:conic-gradient(from 200deg at 50% 100%,transparent 0 12%,color-mix(in srgb,var(--accent) 38%,transparent) 22%,transparent 34%,color-mix(in srgb,var(--accent) 24%,#7a5cff 40%) 46%,transparent 60%);
+ filter:blur(34px);transform-origin:50% 100%;animation:aurSway 14s ease-in-out infinite alternate}
+#app:not(.light)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+ background:radial-gradient(1px 1px at 12% 8%,#fff 50%,transparent),radial-gradient(1px 1px at 38% 20%,#fff9 50%,transparent),radial-gradient(1.2px 1.2px at 71% 6%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 27%,#fff8 50%,transparent),radial-gradient(1px 1px at 55% 40%,#fff7 50%,transparent),radial-gradient(1.2px 1.2px at 22% 52%,#fff7 50%,transparent),radial-gradient(1px 1px at 93% 62%,#fff6 50%,transparent),radial-gradient(1px 1px at 6% 80%,#fff6 50%,transparent)}
+@keyframes aurSway{from{transform:translateX(-4%) skewX(-4deg) scaleY(.92)}to{transform:translateX(4%) skewX(5deg) scaleY(1.08)}}
+#app:not(.light) :is(.card,.hello,.plan,.tile,.note,.remind,.trkc,.qg button,.ex,.pk,.menu,.trkc2,.prd,.wide,.seg,.neoWeek,.vtBox){
+ background:linear-gradient(150deg,#ffffff14,#ffffff05 42%,#00000014),#0a1b24b8;
+ -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+ border:1px solid #ffffff1f;border-radius:22px;
+ box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #00000040,0 10px 26px #0006,0 0 0 1px color-mix(in srgb,var(--accent) 10%,transparent)
+}
+#app:not(.light) .hello{position:relative;overflow:hidden;border-radius:24px;min-height:116px;
+ background:linear-gradient(180deg,#00000000 30%,#04121acc),radial-gradient(ellipse 80% 90% at 78% 0%,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%),linear-gradient(135deg,#0a2a36,#061a24)}
+#app:not(.light) .hello::before{content:"";position:absolute;inset:auto 0 0 0;height:58%;pointer-events:none;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V62l50-24 38 22 54-40 62 46 48-30 70 38 78-34v60z' fill='%23051018'/%3E%3Cpath d='M0 100V80l60-18 50 14 70-26 60 24 70-14 90 22v18z' fill='%23030a10' opacity='.9'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#app .hello>*{position:relative;z-index:1}
+/* kalori halkası */
+.aurHero{padding:14px 14px 16px}
+.aurRow{display:flex;align-items:center;gap:14px;margin-top:6px}
+.aurRing{position:relative;flex:0 0 138px;width:138px;height:138px;display:grid;place-items:center;align-content:center;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffffff12,#0000 60%),#06141cb0;box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 8px 18px #ffffff10,0 0 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+.aurRing>svg:first-child{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);filter:drop-shadow(0 0 7px var(--accent))}
+.aurRing .aRP{transition:stroke-dasharray .8s}
+.aurFlame svg{width:26px;height:26px;color:var(--accent);filter:drop-shadow(0 0 6px var(--accent));animation:aurFl 1.8s ease-in-out infinite}
+@keyframes aurFl{50%{transform:scale(1.14) translateY(-1px)}}
+.aurRing strong{font-size:31px;line-height:1;letter-spacing:-.03em;color:#fff;margin-top:2px}
+.aurRing small{font-size:12px;color:var(--muted);margin-top:2px}
+.aurBars{flex:1;display:grid;gap:12px;min-width:0}
+.aurBar{display:flex;gap:9px;align-items:center}
+.aurBar>i{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);font-style:normal;color:var(--tint);background:radial-gradient(circle at 35% 25%,#ffffff22,#ffffff06),#0b1c25;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 55%,transparent),0 0 12px color-mix(in srgb,var(--tint) 30%,transparent)}
+.aurBar>div{flex:1;min-width:0}
+.aurBar span{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:4px}
+.aurBar b{font-weight:600;color:#eaf8fb}.aurBar small{color:var(--muted);white-space:nowrap}
+.aurTrk{height:8px;border-radius:6px;background:#ffffff14;overflow:hidden;box-shadow:inset 0 1px 2px #0008}
+.aurTrk em{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 60%,#fff 10%),var(--tint));box-shadow:0 0 10px var(--tint);transition:width .8s}
+/* tuşlar: canlı 3D ikon kutuları */
+.aurTiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
+.aurTile{position:relative;display:grid;grid-template-rows:auto auto;justify-items:start;gap:2px;padding:10px 12px 12px;text-align:left;border-radius:24px;overflow:hidden;color:var(--text);
+ background:linear-gradient(160deg,#ffffff1f,#ffffff06 45%,#0000001a),#0b1e29cc;border:1px solid #ffffff26;
+ box-shadow:inset 0 1px 0 #ffffff40,inset 0 -10px 20px #00000030,0 12px 22px #0007,0 2px 0 #0009;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .12s,box-shadow .12s}
+.aurTile:active{transform:translateY(3px) scale(.985);box-shadow:inset 0 2px 8px #0009,0 3px 8px #0006}
+.aurTile::before{content:"";position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#ffffff14,transparent);pointer-events:none}.aurTile::after{content:"";position:absolute;left:50%;top:38%;width:110px;height:70px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 30%,transparent),transparent);pointer-events:none;z-index:0}.aurArt,.aurTx{position:relative;z-index:1}
+.aurTile>.ic{position:absolute;right:10px;bottom:12px;width:18px;height:18px;color:var(--accent);filter:drop-shadow(0 0 5px var(--accent))}
+.aurArt{display:block;width:100%;height:88px}
+.aI{width:100%;height:100%;overflow:visible}
+.aurTx{display:grid;gap:1px}.aurTx b{font-size:16px;font-weight:650}.aurTx small{font-size:12px;color:var(--muted)}
+.aDm{transform-origin:60px 45px;animation:aurLift 3.2s ease-in-out infinite}
+@keyframes aurLift{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.aSh{animation:aurSh 3.2s ease-in-out infinite;transform-origin:60px 80px}
+@keyframes aurSh{0%,100%{opacity:.35;transform:scaleX(1)}50%{opacity:.15;transform:scaleX(.8)}}
+.aSt path{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:2.4;stroke-linecap:round;animation:aurSt 2.6s ease-in-out infinite}
+.aSt path:nth-child(2){animation-delay:.8s}.aSt path:nth-child(3){animation-delay:1.6s}
+@keyframes aurSt{0%{opacity:0;transform:translateY(8px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+.aBowl{animation:aurBob 4s ease-in-out infinite}
+@keyframes aurBob{50%{transform:translateY(-3px)}}
+.aWv{animation:aurWv 2.6s linear infinite}
+@keyframes aurWv{to{transform:translateX(-60px)}}
+.aRp{transform-origin:60px 84px;animation:aurRp 2.4s ease-out infinite}
+@keyframes aurRp{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.aBb{animation:aurBb 2.8s ease-in infinite}
+@keyframes aurBb{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-26px);opacity:0}}
+.aB1,.aB2,.aB3,.aB4{transform-box:fill-box;transform-origin:50% 100%;animation:aurBr 3.4s ease-in-out infinite}
+.aB2{animation-delay:.15s}.aB3{animation-delay:.3s}.aB4{animation-delay:.45s}
+@keyframes aurBr{0%,100%{transform:scaleY(.78)}50%{transform:scaleY(1)}}
+.aLn{stroke-dasharray:100;animation:aurLn 3.4s ease-in-out infinite;filter:drop-shadow(0 0 4px var(--accent))}
+@keyframes aurLn{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}
+/* gerçekçi düğmeler */
+#app:not(.light) :is(.btn:not([style*="background"]),.start,.dailyPlus){position:relative;border-radius:16px;font-weight:700;letter-spacing:.01em;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,#fff 30%) 0%,var(--accent) 46%,color-mix(in srgb,var(--accent) 78%,#000 22%) 100%);
+ color:var(--nBI,#002421);border:1px solid color-mix(in srgb,var(--accent) 55%,#fff);
+ box-shadow:inset 0 1px 0 #ffffffcc,inset 0 -3px 6px #00000033,0 5px 0 color-mix(in srgb,var(--accent) 45%,#000),0 10px 20px color-mix(in srgb,var(--accent) 38%,transparent);transition:transform .08s,box-shadow .08s}
+#app:not(.light) :is(.btn:not([style*="background"]),.start,.dailyPlus):active{transform:translateY(4px);box-shadow:inset 0 2px 6px #00000055,0 1px 0 color-mix(in srgb,var(--accent) 45%,#000),0 3px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
+#app:not(.light) .dailyPlus{background:linear-gradient(180deg,#ffffff1f,#ffffff08),#0b1e29;color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);box-shadow:inset 0 1px 0 #ffffff40,0 4px 0 #00000080,0 8px 16px color-mix(in srgb,var(--tone) 18%,transparent)}
+/* alt menü: yüzen cam hap */
+#app:not(.light) .tabbar{margin:0 10px max(8px,env(safe-area-inset-bottom));border-radius:30px;border:1px solid #ffffff26;padding:9px 6px 10px;
+ background:linear-gradient(180deg,#ffffff1c,#ffffff08),#0a1b24d9;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+ box-shadow:inset 0 1px 0 #ffffff40,0 12px 30px #000a,0 0 22px color-mix(in srgb,var(--accent) 14%,transparent)}
+.tabbar .mid i{background:radial-gradient(circle at 35% 25%,#ffffff40,#ffffff08 50%),#06161e;border:1.5px solid var(--accent);box-shadow:0 0 0 4px #ffffff0d,0 0 22px color-mix(in srgb,var(--accent) 65%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 2px 0 #ffffff55;animation:aurPulse 2.8s ease-in-out infinite}
+@keyframes aurPulse{50%{box-shadow:0 0 0 4px #ffffff0d,0 0 32px color-mix(in srgb,var(--accent) 85%,transparent),inset 0 0 18px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 2px 0 #ffffff55}}
+.tabbar .on::after{content:"";display:block;width:20px;height:2px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-top:1px}
+@media (prefers-reduced-motion:reduce){#app::before,.aDm,.aSh,.aSt path,.aBowl,.aWv,.aRp,.aBb,.aB1,.aB2,.aB3,.aB4,.aLn,.aurFlame svg,.tabbar .mid i{animation:none!important}}
 
 </style>
 <header class="top" id="top"></header>
@@ -1712,6 +1801,35 @@ document.addEventListener('click',async ev=>{
  }catch(ex){el.disabled=false;toast(ex.message||'Kayıt yapılamadı')}finally{nuSaving=false}
  }
 })
+
+/* HiFIT Aurora teması: canlı 3D ikonlu tuşlar ve büyük kalori halkası */
+function aurIcon(k){
+ if(k==='dumb')return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aDumb"><defs><linearGradient id="aMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".35" stop-color="#9fb4c0"/><stop offset=".62" stop-color="#4d6270"/><stop offset="1" stop-color="#1a2832"/></linearGradient><linearGradient id="aBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f3f8"/><stop offset=".5" stop-color="#7d93a1"/><stop offset="1" stop-color="#2b3d49"/></linearGradient></defs><ellipse class="aSh" cx="60" cy="80" rx="42" ry="6" fill="var(--accent)" opacity=".3"/><g class="aDm"><rect x="30" y="40" width="60" height="9" rx="4" fill="url(#aBar)"/><rect x="42" y="40" width="36" height="9" fill="repeating-linear-gradient(90deg,#fff3,#fff3 1px,transparent 1px,transparent 3px)" opacity=".5"/><rect x="14" y="22" width="14" height="46" rx="5" fill="url(#aMt)"/><rect x="26" y="28" width="10" height="34" rx="4" fill="url(#aMt)"/><rect x="92" y="28" width="10" height="34" rx="4" fill="url(#aMt)"/><rect x="100" y="22" width="14" height="46" rx="5" fill="url(#aMt)"/><rect x="17" y="25" width="3" height="40" rx="1.5" fill="#fff" opacity=".55"/><rect x="103" y="25" width="3" height="40" rx="1.5" fill="#fff" opacity=".55"/></g></svg>';
+ if(k==='bowl')return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aBowl"><defs><linearGradient id="aCer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4553"/><stop offset=".5" stop-color="#14262f"/><stop offset="1" stop-color="#08141b"/></linearGradient><radialGradient id="aAv" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d3f08a"/><stop offset=".6" stop-color="#7cb63c"/><stop offset="1" stop-color="#3f7a1c"/></radialGradient></defs><g class="aSt"><path d="M44 30c-5-6 5-9 0-16" /><path d="M60 28c-5-6 5-9 0-16"/><path d="M76 30c-5-6 5-9 0-16"/></g><path d="M12 46h96c0 24-20 36-48 36S12 70 12 46z" fill="url(#aCer)" stroke="var(--accent)" stroke-opacity=".5"/><path d="M18 52c18 5 66 5 84 0" stroke="#fff" stroke-opacity=".22" fill="none" stroke-width="2"/><ellipse cx="60" cy="46" rx="48" ry="9" fill="#c9a96b"/><ellipse cx="42" cy="42" rx="17" ry="7" fill="#f0d7a4" transform="rotate(-8 42 42)"/><ellipse cx="60" cy="40" rx="15" ry="6" fill="#e6c88e" transform="rotate(4 60 40)"/><path d="M76 40c6-9 22-8 26 0-4 8-20 10-26 0z" fill="url(#aAv)"/><circle cx="88" cy="42" r="3.6" fill="#8a5a2a"/><circle cx="26" cy="43" r="4.2" fill="#35539f"/><circle cx="33" cy="47" r="4" fill="#2a4488"/><circle cx="21" cy="48" r="3.6" fill="#3d5cb0"/><circle cx="25.5" cy="41.7" r="1.2" fill="#fff" opacity=".6"/><path d="M52 36c3-6 11-8 14-4-3 5-10 7-14 4z" fill="#4e9b3a"/></svg>';
+ if(k==='drop')return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aDrop"><defs><linearGradient id="aGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dffcff" stop-opacity=".95"/><stop offset=".45" stop-color="#5fd8ee" stop-opacity=".55"/><stop offset="1" stop-color="#0a5f86" stop-opacity=".8"/></linearGradient><clipPath id="aDc"><path d="M60 8C46 28 32 40 32 58a28 28 0 0 0 56 0C88 40 74 28 60 8z"/></clipPath></defs><ellipse class="aRp" cx="60" cy="84" rx="30" ry="4" fill="none" stroke="var(--accent)" stroke-opacity=".6"/><path d="M60 8C46 28 32 40 32 58a28 28 0 0 0 56 0C88 40 74 28 60 8z" fill="url(#aGl)" stroke="#bff6ff" stroke-opacity=".7"/><g clip-path="url(#aDc)"><g class="aWv"><path d="M10 58q15-8 30 0t30 0t30 0t30 0V90H10z" fill="#38c3e6" opacity=".75"/></g></g><path d="M44 40c-4 7-6 12-5 19" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="50" cy="66" r="2" fill="#fff" opacity=".6"/><circle class="aBb" cx="68" cy="70" r="1.6" fill="#fff" opacity=".6"/></svg>';
+ return '<svg viewBox="0 0 120 90" aria-hidden="true" class="aI aBars"><defs><linearGradient id="aBr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8fff4" stop-opacity=".95"/><stop offset="1" stop-color="#11a995" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="82" rx="46" ry="5" fill="var(--accent)" opacity=".25"/><rect class="aB1" x="24" y="52" width="16" height="28" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB2" x="46" y="40" width="16" height="40" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB3" x="68" y="28" width="16" height="52" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><rect class="aB4" x="90" y="16" width="16" height="64" rx="4" fill="url(#aBr)" stroke="#d9fffa" stroke-opacity=".6"/><path class="aLn" d="M18 48C38 44 52 32 70 24S96 10 110 6" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" pathLength="100"/></svg>';
+}
+function aurTiles(){
+ var t=[['program','Program','Antrenman kartın','dumb'],['meals','Beslenme','Günlük planın','bowl'],['track','Su ve kalori','Takip et','drop'],['measure','Gelişim','Ölçümlerin','bars']];
+ return '<div class="aurTiles">'+t.map(function(x){return '<button class="aurTile" data-go="'+x[0]+'"><span class="aurArt">'+aurIcon(x[3])+'</span><span class="aurTx"><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+ic('chev')+'</button>'}).join('')+'</div>';
+}
+function aurHero(g,l,m,a,left){
+ var pc=Math.min(100,pct(l.kalori,a.b)),R=70,C=2*Math.PI*R,bars=[['Protein',m.p,a.p,'dumb','#27eddd'],['Karbonhidrat',m.k,a.k,'bowl','#b298ff'],['Yağ',m.y,a.y,'drop','#ffc164']];
+ var ring='<button class="aurRing" data-go="track" aria-label="Kalori durumu"><svg viewBox="0 0 170 170" aria-hidden="true"><defs><linearGradient id="aRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5fffb"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".55"/></linearGradient></defs><circle cx="85" cy="85" r="'+R+'" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="13"/><circle class="aRP" cx="85" cy="85" r="'+R+'" fill="none" stroke="url(#aRg)" stroke-width="13" stroke-linecap="round" transform="rotate(-90 85 85)" stroke-dasharray="'+(C*pc/100)+' '+C+'"/></svg><span class="aurFlame">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-7 .8 1.4 1.7 2 2.5 1.8C11.5 7 11.2 4.5 12 2z" fill="currentColor"/></svg>'+'</span><strong>'+vtNumber(Math.abs(left))+'</strong><small>kcal '+(left>=0?'kaldı':'fazla')+'</small></button>';
+ var bs=bars.map(function(b){var p=pct(b[1],b[2]||1),d=b[2]-Math.round(b[1]);return '<div class="aurBar" style="--tint:'+b[4]+'"><i>'+b[0].charAt(0)+'</i><div><span><b>'+b[0]+'</b><small>'+vtNumber(Math.round(b[1]))+' / '+vtNumber(Math.round(b[2]))+' g</small></span><div class="aurTrk"><em style="width:'+p+'%"></em></div></div></div>'}).join('');
+ return '<section class="vtBox aurHero"><details class="vtInfo"><summary>Bugünkü beslenme planın <span aria-label="Hesaplama bilgisi">i</span></summary><p>Günlük hedef '+vtNumber(g.kal)+' kcal. '+(a.fixed?'Makrolar ve enerji hedefi uzman planına bağlıdır. Egzersiz kalorisi ayrıca eklenmez.':'Yakılan '+vtNumber(burned(vDay()))+' kcal bütçene eklenir. Makrolar kilona ve kalan bütçene göre hesaplanır.')+'</p></details><div class="aurRow">'+ring+'<div class="aurBars">'+bs+'</div></div></section>';
+}
+function dailyPanel(){
+ const t=vDay(),g=goals(),l=logOf(t),m=macros(t),a=mtargets(t),left=a.b-l.kalori,water=l.su_ml;
+ const liters=n=>fm(n/1000)+' L',kcal=n=>vtNumber(n)+' kcal';
+ const dial=(isWater,title,value,goal,action)=>'<section class="vtBox dailyMeter '+(isWater?'vtBlue':'dailyHeat')+'"><button data-go="track"><b>'+title+ic('chev')+'</b>'+vtDial(isWater?'water':'fire',isWater?water:l.kalori,isWater?g.su:a.b)+'<strong>'+value+'</strong><small>'+goal+'</small></button>'+action+'</section>';
+ let h='<div class="daily vitals">'+aurHero(g,l,m,a,left)+aurTiles();
+ h+='<div class="dailyPair">'+dial(true,'Su',liters(water),'Hedef '+liters(g.su),'<button class="dailyPlus" data-a="water" data-n="250" aria-label="250 mililitre su ekle">＋ 250 ml</button>')+
+ dial(false,'Kalori',kcal(l.kalori),'Bütçe '+kcal(a.b),'<button class="dailyPlus" data-go="food">＋ Yemek ekle</button>')+'</div>';
+ if(!D.photos.some(x=>x.ay===ayNow()))h+='<button class="mxLink" style="--mc:#ba9aff" data-go="photos"><i>'+ic('cam')+'</i><span>Gelişim fotoğraflarını ekle<small>'+ayLabel(ayNow())+' · Ön, yan ve arka</small></span>'+ic('chev')+'</button>';
+ if(D.coaches.length)h+='<div class="dailyHead"><h3>Antrenörler</h3><button data-go="coaches">Tümünü gör '+ic('chev')+'</button></div><div class="coaches">'+D.coaches.slice(0,4).map(coach).join('')+'</div>';
+ return h+'</div>'
+}
 
 function vHow(){
  var e=neoFind(state.how||'');if(!e)return emptyV('dumb','Rehber bulunamadı','Bu hareket için henüz anlatım yok.');
